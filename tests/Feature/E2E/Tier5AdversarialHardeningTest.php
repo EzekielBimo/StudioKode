@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\E2E;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 
 class Tier5AdversarialHardeningTest extends E2ETestCase
@@ -205,11 +208,51 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
 
     public function test_adv_search_wildcard_percent_and_underscore_escaped_cleanly(): void
     {
-        $response = $this->get('/projects?search=%25%5F%25');
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
+        // Seeded projects have no literal '%' or '_' in searchable text
+        $resPercentUnderscore = $this->get('/projects?search=%25%5F%25');
+        $resPercentUnderscore->assertStatus(200);
+        $resPercentUnderscore->assertInertia(fn (Assert $page) => $page
             ->component('Projects/Index')
-            ->has('projects')
+            ->has('projects', 0)
+        );
+
+        $resPercent = $this->get('/projects?search=%25');
+        $resPercent->assertStatus(200);
+        $resPercent->assertInertia(fn (Assert $page) => $page
+            ->component('Projects/Index')
+            ->has('projects', 0)
+        );
+
+        // Create a project containing literal '%' and '_' and verify exact literal matching without wildcard leak
+        $literalProject = Project::factory()->create([
+            'title' => '100% Organic_Sanctuary',
+            'slug' => '100-percent-organic-sanctuary',
+            'published_at' => now(),
+        ]);
+
+        $resLiteralPercent = $this->get('/projects?search=%25');
+        $resLiteralPercent->assertStatus(200);
+        $resLiteralPercent->assertInertia(fn (Assert $page) => $page
+            ->component('Projects/Index')
+            ->has('projects', 1)
+            ->where('projects.0.id', $literalProject->id)
+        );
+
+        $resLiteralUnderscore = $this->get('/projects?search=' . urlencode('Organic_Sanctuary'));
+        $resLiteralUnderscore->assertStatus(200);
+        $resLiteralUnderscore->assertInertia(fn (Assert $page) => $page
+            ->component('Projects/Index')
+            ->has('projects', 1)
+            ->where('projects.0.id', $literalProject->id)
+        );
+
+        // Admin index wildcard search must also escape '%' and '_'
+        $adminWildcard = $this->actingAs($this->adminUser)->get('/admin/projects?search=%25');
+        $adminWildcard->assertStatus(200);
+        $adminWildcard->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Projects/Index')
+            ->has('projects.data', 1)
+            ->where('projects.data.0.id', $literalProject->id)
         );
     }
 
@@ -362,166 +405,429 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Group 3: Adversarial Inquiries & Form Validation Hardening (8 tests)
+    | Group 3: Compose-Email, FormSubmit & Admin Security Hardening (8 tests)
     |--------------------------------------------------------------------------
     */
 
-    public function test_adv_inquiry_exact_boundary_maximum_lengths_accepted(): void
+    public function test_adv_compose_email_contact_route_and_legacy_inquiry_endpoints_hardened(): void
     {
-        // RFC compliant email with max length and valid domain labels
-        $validLongEmail = str_repeat('a', 64) . '@' . str_repeat('b', 60) . '.' . str_repeat('c', 60) . '.' . str_repeat('d', 60) . '.com';
+        $contact = $this->get('/contact');
+        $contact->assertStatus(200);
+        $contact->assertInertia(fn (Assert $page) => $page
+            ->component('Contact/Index')
+            ->has('studios', 3)
+            ->has('consultationDetails.leadTime')
+            ->has('consultationDetails.minimumScale')
+        );
 
-        $payload = [
-            'name' => str_repeat('A', 255),
-            'email' => $validLongEmail,
-            'phone' => str_repeat('1', 50),
-            'site_location' => str_repeat('L', 255),
-            'estimated_area' => str_repeat('9', 100),
-            'budget_range' => str_repeat('$', 100),
-            'message' => str_repeat('M', 5000),
-        ];
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+            $res = $this->call($method, '/contact');
+            $this->assertTrue(
+                in_array($res->getStatusCode(), [404, 405], true),
+                "Expected {$method} /contact to return 404 or 405, got {$res->getStatusCode()}"
+            );
+        }
 
-        $response = $this->post('/inquiries', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
-        $this->assertDatabaseHas('inquiries', ['phone' => str_repeat('1', 50)]);
+        $legacyPaths = ['/inquiries', '/inquiries/1', '/admin/inquiries', '/admin/inquiries/1'];
+        foreach ($legacyPaths as $path) {
+            foreach (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+                $guestRes = $this->call($method, $path);
+                $this->assertTrue(
+                    in_array($guestRes->getStatusCode(), [404, 405], true),
+                    "Guest {$method} {$path} must return 404/405, got {$guestRes->getStatusCode()}"
+                );
+
+                $adminRes = $this->actingAs($this->adminUser)->call($method, $path);
+                $this->assertTrue(
+                    in_array($adminRes->getStatusCode(), [404, 405], true),
+                    "Admin {$method} {$path} must return 404/405, got {$adminRes->getStatusCode()}"
+                );
+            }
+        }
+
+        $this->assertFalse(class_exists('App\\Models\\Inquiry'));
+        $this->assertFalse(class_exists('App\\Http\\Controllers\\InquiryController'));
+        $this->assertFalse(class_exists('App\\Http\\Controllers\\Admin\\InquiryController'));
+        $this->assertFalse(Schema::hasTable('inquiries'));
     }
 
-    public function test_adv_inquiry_exceeding_boundary_maximum_lengths_rejected(): void
+    public function test_adv_admin_dashboard_ignores_legacy_inquiry_query_params_and_zero_state(): void
     {
-        $payload = [
-            'name' => str_repeat('A', 256), // > 255
-            'email' => 'valid@domain.com',
-            'phone' => str_repeat('1', 51), // > 50
-            'site_location' => str_repeat('L', 256), // > 255
-            'estimated_area' => str_repeat('9', 101), // > 100
-            'budget_range' => str_repeat('$', 101), // > 100
-            'message' => str_repeat('M', 5001), // > 5000
-        ];
+        $response = $this->actingAs($this->adminUser)->get('/admin?tab=inquiries&status=new');
+        $response->assertStatus(200);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard/Index')
+            ->has('metrics.total_projects')
+            ->has('metrics.featured_projects')
+            ->has('metrics.published_projects')
+            ->has('recent_projects')
+            ->missing('metrics.total_inquiries')
+            ->missing('metrics.new_inquiries')
+            ->missing('recent_inquiries')
+        );
 
-        $response = $this->post('/inquiries', $payload);
-        $response->assertSessionHasErrors([
-            'name',
-            'phone',
-            'site_location',
-            'estimated_area',
-            'budget_range',
-            'message',
-        ]);
+        ProjectImage::query()->delete();
+        Project::query()->delete();
+
+        $emptyResponse = $this->actingAs($this->adminUser)->get('/admin');
+        $emptyResponse->assertStatus(200);
+        $emptyResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard/Index')
+            ->where('metrics.total_projects', 0)
+            ->where('metrics.featured_projects', 0)
+            ->where('metrics.published_projects', 0)
+            ->has('recent_projects', 0)
+        );
     }
 
-    public function test_adv_inquiry_multibyte_unicode_and_complex_emojis_stored_faithfully(): void
+    public function test_adv_admin_project_invalid_published_at_rejected_without_500(): void
     {
-        $payload = [
-            'name' => '木村 拓哉 (Takuya Kimura) 🌿',
-            'email' => 'kimura@kyoto-sanctuary.jp',
-            'phone' => '+81 75 123 4567',
-            'site_location' => '京都市北区上賀茂 🏯 (Kyoto Kamigamo)',
-            'estimated_area' => '850 m² (約257坪)',
-            'budget_range' => '¥50,000,000 – ¥80,000,000 💴',
-            'message' => "枯山水と苔庭の調和を求めています。\n\nWe require an indigenous cedar pavilion with dry-stone masonry. ⛩️🎋🎍",
-        ];
-
-        $response = $this->post('/inquiries', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('inquiries', [
-            'name' => '木村 拓哉 (Takuya Kimura) 🌿',
-            'site_location' => '京都市北区上賀茂 🏯 (Kyoto Kamigamo)',
-        ]);
-    }
-
-    public function test_adv_inquiry_xss_script_payloads_stored_verbatim_without_code_execution(): void
-    {
-        $xssName = '<script>alert("XSS-Name")</script>';
-        $xssLocation = '<img src=x onerror="alert(\'XSS-Img\')">';
-        $xssMessage = '"><script src="//evil.com/payload.js"></script><iframe src="javascript:alert(1)"></iframe>';
-
-        $payload = [
-            'name' => $xssName,
-            'email' => 'security-audit@studiokode.design',
-            'site_location' => $xssLocation,
-            'message' => $xssMessage,
-        ];
-
-        $response = $this->post('/inquiries', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
-
-        // Confirm database holds verbatim string without being stripped or executing
-        $inquiry = Inquiry::firstWhere('email', 'security-audit@studiokode.design');
-        $this->assertNotNull($inquiry);
-        $this->assertEquals($xssName, $inquiry->name);
-        $this->assertEquals($xssLocation, $inquiry->site_location);
-        $this->assertEquals($xssMessage, $inquiry->message);
-    }
-
-    public function test_adv_inquiry_omitting_all_optional_fields_stores_null_cleanly(): void
-    {
-        $payload = [
-            'name' => 'Minimalist Client',
-            'email' => 'minimal@estate.ch',
-            'message' => 'Clean inquiry with only required attributes specified.',
-        ];
-
-        $response = $this->post('/inquiries', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
-
-        $inquiry = Inquiry::firstWhere('email', 'minimal@estate.ch');
-        $this->assertNotNull($inquiry);
-        $this->assertNull($inquiry->phone);
-        $this->assertNull($inquiry->site_location);
-        $this->assertNull($inquiry->estimated_area);
-        $this->assertNull($inquiry->budget_range);
-        $this->assertEquals('new', $inquiry->status);
-    }
-
-    public function test_adv_inquiry_invalid_emails_rejected_with_validation_errors(): void
-    {
-        $invalidEmails = [
-            'plainaddress',
-            '#@%^%#$@#$@#.com',
-            '@example.com',
-            'Joe Smith <email@example.com>',
-            'email.example.com',
-            'email@example@example.com',
-        ];
-
-        foreach ($invalidEmails as $invalid) {
-            $response = $this->post('/inquiries', [
-                'name' => 'Test User',
-                'email' => $invalid,
-                'message' => 'Valid message content.',
+        $storeResponse = $this->actingAs($this->adminUser)
+            ->from('/admin/projects/create')
+            ->post('/admin/projects', [
+                'title' => 'Invalid Date Store Test',
+                'description' => 'Valid project description.',
+                'location' => 'Kyoto, Japan',
+                'year' => 2025,
+                'area_size' => '300 m²',
+                'published_at' => 'not-a-valid-date',
             ]);
-            $response->assertSessionHasErrors(['email']);
+
+        $storeResponse->assertStatus(302);
+        $storeResponse->assertSessionHasErrors(['published_at']);
+        $this->assertDatabaseMissing('projects', ['title' => 'Invalid Date Store Test']);
+
+        $project = Project::factory()->create([
+            'title' => 'Existing Date Guard Project',
+            'published_at' => '2025-05-01 10:00:00',
+        ]);
+
+        $updateResponse = $this->actingAs($this->adminUser)
+            ->from("/admin/projects/{$project->id}/edit")
+            ->put("/admin/projects/{$project->id}", [
+                'title' => 'Existing Date Guard Project',
+                'slug' => $project->slug,
+                'description' => $project->description,
+                'location' => $project->location,
+                'year' => $project->year,
+                'area_size' => $project->area_size,
+                'published_at' => 'not-a-valid-date',
+            ]);
+
+        $updateResponse->assertStatus(302);
+        $updateResponse->assertSessionHasErrors(['published_at']);
+        $this->assertEquals('2025-05-01 10:00:00', $project->fresh()->published_at?->format('Y-m-d H:i:s'));
+
+        // Calendar rollover date like 2026-02-30T10:00 must be rejected cleanly by validation
+        $rolloverResponse = $this->actingAs($this->adminUser)
+            ->from('/admin/projects/create')
+            ->post('/admin/projects', [
+                'title' => 'Rollover Date Guard Test',
+                'description' => 'Valid project description.',
+                'location' => 'Bali, Indonesia',
+                'year' => 2026,
+                'area_size' => '300 m²',
+                'published_at' => '2026-02-30T10:00',
+            ]);
+
+        $rolloverResponse->assertStatus(302);
+        $rolloverResponse->assertSessionHasErrors(['published_at']);
+        $this->assertDatabaseMissing('projects', ['title' => 'Rollover Date Guard Test']);
+    }
+
+    public function test_adv_admin_project_iso8601_timezone_published_at_normalizes_to_utc_and_stays_published(): void
+    {
+        $frozenNowUtc = Carbon::parse('2026-11-28 11:00:00', 'UTC');
+        Carbon::setTestNow($frozenNowUtc);
+
+        try {
+            // 18:00+07:00 (WIB) equals 11:00:00 UTC (exact frozenNowUtc)
+            $storeRes = $this->actingAs($this->adminUser)
+                ->post('/admin/projects', [
+                    'title' => 'WIB ISO Publish Now Sanctuary',
+                    'slug' => 'wib-iso-publish-now-sanctuary',
+                    'description' => 'Timezone normalization verification project.',
+                    'location' => 'Ubud, Bali',
+                    'year' => 2026,
+                    'area_size' => '450 m²',
+                    'category' => Project::CATEGORY_DESIGN,
+                    'published_at' => '2026-11-28T18:00:00+07:00',
+                ]);
+
+            $storeRes->assertStatus(302);
+            $storeRes->assertRedirect('/admin/projects');
+            $storeRes->assertSessionDoesntHaveErrors();
+
+            $created = Project::where('slug', 'wib-iso-publish-now-sanctuary')->firstOrFail();
+            $this->assertEquals('2026-11-28 11:00:00', $created->published_at?->format('Y-m-d H:i:s'));
+            $this->assertTrue(Project::published()->where('id', $created->id)->exists());
+            $this->get('/projects/' . $created->slug)->assertStatus(200);
+
+            // Re-submit via update with explicit UTC ISO-8601 Z timestamp
+            $updateRes = $this->actingAs($this->adminUser)
+                ->put("/admin/projects/{$created->id}", [
+                    'title' => $created->title,
+                    'slug' => $created->slug,
+                    'description' => $created->description,
+                    'location' => $created->location,
+                    'year' => $created->year,
+                    'area_size' => $created->area_size,
+                    'category' => $created->category,
+                    'published_at' => '2026-11-28T10:59:00.000Z',
+                ]);
+
+            $updateRes->assertStatus(302);
+            $updateRes->assertRedirect('/admin/projects');
+            $updateRes->assertSessionDoesntHaveErrors();
+
+            $this->assertEquals('2026-11-28 10:59:00', $created->fresh()->published_at?->format('Y-m-d H:i:s'));
+            $this->assertTrue(Project::published()->where('id', $created->id)->exists());
+            $this->get('/projects/' . $created->slug)->assertStatus(200);
+        } finally {
+            Carbon::setTestNow();
         }
     }
 
-    public function test_adv_inquiry_empty_payload_fails_all_required_rules(): void
+    public function test_adv_admin_project_emoji_only_title_with_empty_slug_handled_safely(): void
     {
-        $response = $this->post('/inquiries', []);
-        $response->assertSessionHasErrors(['name', 'email', 'message']);
+        $res1 = $this->actingAs($this->adminUser)
+            ->post('/admin/projects', [
+                'title' => '🌿🏯',
+                'slug' => '',
+                'description' => 'First emoji-only titled sanctuary.',
+                'location' => 'Kyoto',
+                'year' => 2025,
+                'area_size' => '250 m²',
+            ]);
+        $res1->assertStatus(302);
+        $res1->assertRedirect('/admin/projects');
+        $res1->assertSessionDoesntHaveErrors();
+
+        $res2 = $this->actingAs($this->adminUser)
+            ->post('/admin/projects', [
+                'title' => '🌸⛩️',
+                'slug' => '',
+                'description' => 'Second emoji-only titled sanctuary.',
+                'location' => 'Nara',
+                'year' => 2025,
+                'area_size' => '310 m²',
+            ]);
+        $res2->assertStatus(302);
+        $res2->assertRedirect('/admin/projects');
+        $res2->assertSessionDoesntHaveErrors();
+
+        $p1 = Project::where('title', '🌿🏯')->firstOrFail();
+        $p2 = Project::where('title', '🌸⛩️')->firstOrFail();
+
+        $this->assertNotSame('', $p1->slug);
+        $this->assertNotSame('', $p2->slug);
+        $this->assertNotSame($p1->slug, $p2->slug);
+
+        $updateRes = $this->actingAs($this->adminUser)
+            ->put("/admin/projects/{$p1->id}", [
+                'title' => '🎋🌊',
+                'slug' => '',
+                'description' => $p1->description,
+                'location' => $p1->location,
+                'year' => $p1->year,
+                'area_size' => $p1->area_size,
+            ]);
+        $updateRes->assertStatus(302);
+        $updateRes->assertSessionDoesntHaveErrors();
+        $this->assertNotSame('', $p1->fresh()->slug);
     }
 
-    public function test_adv_inquiry_excessive_whitespace_trimmed_or_handled_safely(): void
+    public function test_adv_admin_profile_boundary_validation_and_password_update(): void
     {
-        $payload = [
-            'name' => '   Julian Finch   ',
-            'email' => '   julian@finch-estate.co.uk   ',
-            'message' => '   Spacious message with surrounding spaces.   ',
-        ];
+        $otherUser = User::factory()->create(['email' => 'other-admin@studiokode.com']);
 
-        $response = $this->post('/inquiries', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
+        // Exceeding 255-char boundary on name and email
+        $tooLongRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile', [
+                'name' => str_repeat('N', 256),
+                'email' => str_repeat('a', 245) . '@example.com', // 257 chars
+            ]);
+        $tooLongRes->assertStatus(302);
+        $tooLongRes->assertSessionHasErrors(['name', 'email']);
 
-        // Check trimmed insertion by TrimStrings middleware
-        $this->assertDatabaseHas('inquiries', [
-            'name' => 'Julian Finch',
-            'email' => 'julian@finch-estate.co.uk',
+        // Collision with another user's email
+        $collideRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile', [
+                'name' => 'StudioKode Admin',
+                'email' => $otherUser->email,
+            ]);
+        $collideRes->assertStatus(302);
+        $collideRes->assertSessionHasErrors(['email']);
+
+        // Exact 255-char name and ignoring own email succeeds
+        $maxName = str_repeat('A', 255);
+        $validProfileRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile', [
+                'name' => $maxName,
+                'email' => $this->adminUser->email,
+            ]);
+        $validProfileRes->assertStatus(302);
+        $validProfileRes->assertSessionDoesntHaveErrors();
+        $this->assertEquals($maxName, $this->adminUser->fresh()->name);
+
+        // Wrong current_password
+        $wrongCurrRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile/password', [
+                'current_password' => 'wrong-current-pass',
+                'password' => 'validpass8',
+                'password_confirmation' => 'validpass8',
+            ]);
+        $wrongCurrRes->assertStatus(302);
+        $wrongCurrRes->assertSessionHasErrors(['current_password']);
+
+        // Password length 7 rejected
+        $shortPassRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile/password', [
+                'current_password' => 'password',
+                'password' => 'short77',
+                'password_confirmation' => 'short77',
+            ]);
+        $shortPassRes->assertStatus(302);
+        $shortPassRes->assertSessionHasErrors(['password']);
+
+        // Confirmation mismatch rejected
+        $mismatchRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile/password', [
+                'current_password' => 'password',
+                'password' => 'validpass8',
+                'password_confirmation' => 'different8',
+            ]);
+        $mismatchRes->assertStatus(302);
+        $mismatchRes->assertSessionHasErrors(['password']);
+
+        // Exact 8-char password with matching confirmation succeeds
+        $validPassRes = $this->actingAs($this->adminUser)
+            ->from('/admin/profile')
+            ->put('/admin/profile/password', [
+                'current_password' => 'password',
+                'password' => 'newpass8',
+                'password_confirmation' => 'newpass8',
+            ]);
+        $validPassRes->assertStatus(302);
+        $validPassRes->assertSessionDoesntHaveErrors();
+        $this->assertTrue(Hash::check('newpass8', $this->adminUser->fresh()->password));
+    }
+
+    public function test_adv_admin_gallery_reorder_empty_and_caption_boundaries_and_external_destroy(): void
+    {
+        $project1 = Project::factory()->create();
+        $project2 = Project::factory()->create();
+
+        $img1 = ProjectImage::factory()->create([
+            'project_id' => $project1->id,
+            'image_path' => 'https://example.com/p1-external.jpg',
+            'sort_order' => 1,
         ]);
+        $img1b = ProjectImage::factory()->create([
+            'project_id' => $project1->id,
+            'image_path' => 'https://example.com/p1-external-b.jpg',
+            'sort_order' => 2,
+        ]);
+        $img2 = ProjectImage::factory()->create([
+            'project_id' => $project2->id,
+            'image_path' => 'https://example.com/p2-external.jpg',
+            'sort_order' => 5,
+        ]);
+
+        // Empty orders & image_ids arrays do not crash
+        $emptyReorder = $this->actingAs($this->adminUser)
+            ->post("/admin/projects/{$project1->id}/images/reorder", [
+                'orders' => [],
+                'image_ids' => [],
+            ]);
+        $emptyReorder->assertStatus(302);
+        $emptyReorder->assertSessionDoesntHaveErrors();
+
+        // Empty orders array must NOT shadow non-empty image_ids (G15 regression guard)
+        $fallbackReorder = $this->actingAs($this->adminUser)
+            ->post("/admin/projects/{$project1->id}/images/reorder", [
+                'orders' => [],
+                'image_ids' => [$img1b->id, $img1->id],
+            ]);
+        $fallbackReorder->assertStatus(302);
+        $fallbackReorder->assertSessionDoesntHaveErrors();
+        $this->assertEquals(1, $img1b->fresh()->sort_order);
+        $this->assertEquals(2, $img1->fresh()->sort_order);
+
+        // Cross-project IDOR isolation on orders and image_ids
+        $this->actingAs($this->adminUser)
+            ->post("/admin/projects/{$project1->id}/images/reorder", [
+                'orders' => [['id' => $img2->id, 'sort_order' => 99]],
+            ])
+            ->assertStatus(302);
+        $this->assertEquals(5, $img2->fresh()->sort_order);
+
+        $this->actingAs($this->adminUser)
+            ->post("/admin/projects/{$project1->id}/images/reorder", [
+                'image_ids' => [$img2->id],
+            ])
+            ->assertStatus(302);
+        $this->assertEquals(5, $img2->fresh()->sort_order);
+
+        // Caption 256 chars rejected, 255 chars accepted
+        $tooLongCaption = $this->actingAs($this->adminUser)
+            ->from("/admin/projects/{$project1->id}/edit")
+            ->put("/admin/project-images/{$img1->id}", [
+                'caption' => str_repeat('C', 256),
+            ]);
+        $tooLongCaption->assertStatus(302);
+        $tooLongCaption->assertSessionHasErrors(['caption']);
+
+        $maxCaption = str_repeat('C', 255);
+        $validCaption = $this->actingAs($this->adminUser)
+            ->from("/admin/projects/{$project1->id}/edit")
+            ->put("/admin/project-images/{$img1->id}", [
+                'caption' => $maxCaption,
+            ]);
+        $validCaption->assertStatus(302);
+        $validCaption->assertSessionDoesntHaveErrors();
+        $this->assertEquals($maxCaption, $img1->fresh()->caption);
+
+        // Deleting external https:// image removes DB row cleanly without storage exception
+        $destroyRes = $this->actingAs($this->adminUser)
+            ->delete("/admin/project-images/{$img1->id}");
+        $destroyRes->assertStatus(302);
+        $this->assertDatabaseMissing('project_images', ['id' => $img1->id]);
+    }
+
+    public function test_adv_artisan_migrate_auth_gate_with_cached_config_and_zero_inquiry_references(): void
+    {
+        $this->get('/artisan/migrate')->assertStatus(403);
+        $this->get('/artisan/migrate?key=invalid-wrong-key')->assertStatus(403);
+
+        $routesContent = file_get_contents(base_path('routes/web.php'));
+        $this->assertStringContainsString("config('app.key')", $routesContent);
+        $this->assertStringNotContainsString('create_inquiries_table', $routesContent);
+        $this->assertStringNotContainsString('InquiryController', $routesContent);
+    }
+
+    public function test_adv_tier5_empirical_node_adversarial_suite_passes(): void
+    {
+        $scriptPath = base_path('tests/empirical_tier5_adversarial.mjs');
+        $this->assertFileExists($scriptPath);
+
+        $result = Process::path(base_path())
+            ->timeout(60)
+            ->run('node ' . escapeshellarg($scriptPath));
+
+        $this->assertTrue(
+            $result->successful(),
+            "Tier 5 empirical Node adversarial suite failed (exit {$result->exitCode()}):\n"
+            . $result->output()
+            . ($result->errorOutput() ? "\nSTDERR:\n" . $result->errorOutput() : '')
+        );
+        $this->assertStringContainsString('Failed: 0', $result->output());
     }
 
     /*
@@ -530,32 +836,38 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
     |--------------------------------------------------------------------------
     */
 
-    public function test_adv_architectural_palette_hex_tokens_coexistence_in_css_and_tailwind(): void
+    public function test_adv_strict_four_brand_palette_tokens_without_legacy_aliases_in_css_and_tailwind(): void
     {
         $tailwindConfig = file_get_contents(base_path('tailwind.config.js'));
         $appCss = file_get_contents(resource_path('css/app.css'));
+        $appBlade = file_get_contents(resource_path('views/app.blade.php'));
 
-        // Jet Black
-        $this->assertStringContainsString('#0D0D0D', $tailwindConfig);
-        $this->assertStringContainsString('#0D0D0D', $appCss);
+        $this->assertContainsRedesignTokens($tailwindConfig, 'tailwind.config.js');
+        $this->assertContainsRedesignTokens($appCss, 'resources/css/app.css');
 
-        // Forest Green
-        $this->assertStringContainsString('#224F10', $tailwindConfig);
-        $this->assertStringContainsString('#224F10', $appCss);
+        $this->assertStringContainsString('--color-jet-black: #0D0D0D', $appCss);
+        $this->assertStringContainsString('--color-forest-green: #224F10', $appCss);
+        $this->assertStringContainsString('--color-soft-ivory: #EAFFD0', $appCss);
+        $this->assertStringContainsString('--color-lime-green: #B0E454', $appCss);
 
-        // Lime Green
-        $this->assertStringContainsString('#B0E454', $tailwindConfig);
-        $this->assertStringContainsString('#B0E454', $appCss);
+        $this->assertStringContainsString('jet:', $tailwindConfig);
+        $this->assertStringContainsString('forest:', $tailwindConfig);
+        $this->assertStringContainsString('ivory:', $tailwindConfig);
+        $this->assertStringContainsString('lime:', $tailwindConfig);
 
-        // Soft Ivory
-        $this->assertStringContainsString('#EAFFD0', $tailwindConfig);
-        $this->assertStringContainsString('#EAFFD0', $appCss);
+        $this->assertStringNotContainsString('#0B0E0C', $tailwindConfig);
+        $this->assertStringNotContainsString('#1C2A21', $tailwindConfig);
+        $this->assertDoesNotMatchRegularExpression('/\bobsidian\b/i', $tailwindConfig);
+        $this->assertDoesNotMatchRegularExpression('/\bmoss\b/i', $tailwindConfig);
 
-        // Backward compatibility tokens in tailwind
-        $this->assertStringContainsString('#0B0E0C', $tailwindConfig);
-        $this->assertStringContainsString('#1C2A21', $tailwindConfig);
-        $this->assertStringContainsString('obsidian', $tailwindConfig);
-        $this->assertStringContainsString('moss', $tailwindConfig);
+        $this->assertUsesOnlyFourBrandColors($tailwindConfig, 'tailwind.config.js');
+        $this->assertUsesOnlyFourBrandColors($appCss, 'resources/css/app.css');
+        $this->assertUsesOnlyFourBrandColors($appBlade, 'resources/views/app.blade.php');
+
+        foreach ($this->allJsxFiles() as $jsxPath) {
+            $relative = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $jsxPath);
+            $this->assertUsesOnlyFourBrandColors(file_get_contents($jsxPath), $relative);
+        }
     }
 
     public function test_adv_instrument_serif_typography_and_fallback_invariants(): void
@@ -583,11 +895,20 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
         $navbar = file_get_contents(resource_path('js/Components/Navigation/Navbar.jsx'));
         $footer = file_get_contents(resource_path('js/Components/Navigation/Footer.jsx'));
 
-        $this->assertStringContainsString('selection:bg-forest', $publicLayout);
-        $this->assertStringContainsString('selection:text-lime', $publicLayout);
+        $this->assertStringContainsString('selection:bg-[#224F10]', $publicLayout);
+        $this->assertStringContainsString('selection:text-[#EAFFD0]', $publicLayout);
         $this->assertStringContainsString('backdrop-blur', $navbar);
-        $this->assertStringContainsString('border-white/10', $navbar);
-        $this->assertStringContainsString('border-t border-white/10', $footer);
+        $this->assertStringContainsString('border-[#EAFFD0]/15', $navbar);
+        $this->assertStringContainsString('border-t border-[#EAFFD0]/10', $footer);
+
+        // Anti-slop R-10 glassmorphism dose cap: at most 2 JSX files may use backdrop-blur
+        $blurFiles = [];
+        foreach ($this->allJsxFiles() as $jsxPath) {
+            if (str_contains(file_get_contents($jsxPath), 'backdrop-blur')) {
+                $blurFiles[] = basename($jsxPath);
+            }
+        }
+        $this->assertLessThanOrEqual(2, count($blurFiles), 'backdrop-blur dose cap violated across resources/js: ' . implode(', ', $blurFiles));
     }
 
     public function test_adv_anti_cls_aspect_ratios_enforced_across_components(): void

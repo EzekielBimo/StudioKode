@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\User;
@@ -67,9 +66,9 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
             'common:',
             'status:',
             'dashboard:',
-            'inquiries:',
             'projects:',
             'gallery:',
+            'profile:',
             'validation:',
             'flash:',
         ];
@@ -90,7 +89,7 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
             'Kata Sandi',
             'Dasbor',
             'Manajemen Proyek',
-            'Pesan Konsultasi',
+            'Kelola Profil',
             'Tambah Proyek',
             'Ubah Proyek',
             'Galeri Foto',
@@ -113,19 +112,13 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
 
     /**
      * Test that the dictionary status block provides full bilingual mapping
-     * for inquiry and project status badges.
+     * for project status badges.
      */
     public function test_indonesian_dictionary_contains_bilingual_status_mappings(): void
     {
         $content = file_get_contents(resource_path('js/lib/id.js'));
 
         $statusMappings = [
-            'baru:' => "'Baru'",
-            'new:' => "'Baru'",
-            'dihubungi:' => "'Dihubungi'",
-            'contacted:' => "'Dihubungi'",
-            'diarsipkan:' => "'Diarsipkan'",
-            'archived:' => "'Diarsipkan'",
             'unggulan:' => "'Unggulan'",
             'featured:' => "'Unggulan'",
             'standar:' => "'Standar'",
@@ -159,8 +152,7 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
             'Layouts/AdminLayout.jsx',
             'Pages/Admin/Auth/Login.jsx',
             'Pages/Admin/Dashboard/Index.jsx',
-            'Pages/Admin/Inquiries/Index.jsx',
-            'Pages/Admin/Inquiries/Show.jsx',
+            'Pages/Admin/Profile/Edit.jsx',
             'Pages/Admin/Projects/Index.jsx',
             'Pages/Admin/Projects/Create.jsx',
             'Pages/Admin/Projects/Edit.jsx',
@@ -223,7 +215,6 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
             'is_featured' => true,
             'published_at' => now()->subDay(),
         ]);
-        Inquiry::factory()->create(['status' => 'baru']);
 
         $response = $this->actingAs($this->admin)->get('/admin');
 
@@ -234,11 +225,11 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
                     $metrics->has('total_projects')
                         ->has('featured_projects')
                         ->has('published_projects')
-                        ->has('total_inquiries')
-                        ->has('new_inquiries');
+                        ->missing('total_inquiries')
+                        ->missing('new_inquiries');
                 })
                 ->has('recent_projects')
-                ->has('recent_inquiries')
+                ->missing('recent_inquiries')
                 ->has('auth.user', function (Assert $user) {
                     $user->where('email', 'admin@studiokode.com')
                         ->where('name', 'StudioKode Administrator')
@@ -325,70 +316,6 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
                         ->where('images.0.caption', 'First image')
                         ->where('images.1.sort_order', 2)
                         ->where('images.1.caption', 'Second image')
-                        ->etc();
-                });
-        });
-    }
-
-    /**
-     * Test GET /admin/inquiries renders Inertia component Admin/Inquiries/Index with
-     * paginated data, status filter, and all status counts.
-     */
-    public function test_admin_inquiries_index_inertia_contract_and_status_counts(): void
-    {
-        Inquiry::factory()->create(['status' => 'baru']);
-        Inquiry::factory()->create(['status' => 'dihubungi']);
-        Inquiry::factory()->create(['status' => 'diarsipkan']);
-
-        $response = $this->actingAs($this->admin)->get('/admin/inquiries');
-
-        $response->assertStatus(200);
-        $response->assertInertia(function (Assert $page) {
-            $page->component('Admin/Inquiries/Index')
-                ->has('inquiries.data', 3)
-                ->has('filters.status')
-                ->has('filters.search')
-                ->has('status_counts', function (Assert $counts) {
-                    $counts->where('all', 3)
-                        ->where('baru', 1)
-                        ->where('dihubungi', 1)
-                        ->where('diarsipkan', 1);
-                });
-        });
-    }
-
-    /**
-     * Test GET /admin/inquiries/{id} renders Inertia component Admin/Inquiries/Show with
-     * complete client consultation attributes.
-     */
-    public function test_admin_inquiries_show_inertia_contract_and_detail_fields(): void
-    {
-        $inquiry = Inquiry::factory()->create([
-            'name' => 'Budi Pratama',
-            'email' => 'budi@example.com',
-            'phone' => '+62812345678',
-            'site_location' => 'Sanur, Bali',
-            'estimated_area' => '1,500 m²',
-            'budget_range' => 'Rp 500jt - 1M',
-            'message' => 'Rancangan lanskap taman botani tropis.',
-            'status' => 'baru',
-        ]);
-
-        $response = $this->actingAs($this->admin)->get("/admin/inquiries/{$inquiry->id}");
-
-        $response->assertStatus(200);
-        $response->assertInertia(function (Assert $page) use ($inquiry) {
-            $page->component('Admin/Inquiries/Show')
-                ->has('inquiry', function (Assert $item) use ($inquiry) {
-                    $item->where('id', $inquiry->id)
-                        ->where('name', 'Budi Pratama')
-                        ->where('email', 'budi@example.com')
-                        ->where('phone', '+62812345678')
-                        ->where('site_location', 'Sanur, Bali')
-                        ->where('estimated_area', '1,500 m²')
-                        ->where('budget_range', 'Rp 500jt - 1M')
-                        ->where('message', 'Rancangan lanskap taman botani tropis.')
-                        ->where('status', 'baru')
                         ->etc();
                 });
         });
@@ -537,28 +464,6 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
     }
 
     /**
-     * Stress-test that inquiry status update validation failures return Indonesian messages.
-     */
-    public function test_inquiry_status_update_validation_errors_in_indonesian(): void
-    {
-        $inquiry = Inquiry::factory()->create(['status' => 'baru']);
-
-        // Missing status
-        $resMissing = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", []);
-        $resMissing->assertSessionHasErrors([
-            'status' => 'Status konsultasi wajib dipilih.',
-        ]);
-
-        // Invalid status value
-        $resInvalid = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'status_tidak_dikenal',
-        ]);
-        $resInvalid->assertSessionHasErrors([
-            'status' => 'Status konsultasi yang dipilih tidak valid.',
-        ]);
-    }
-
-    /**
      * Stress-test gallery multi-upload validation errors in Indonesian.
      */
     public function test_gallery_multi_upload_validation_errors_in_indonesian(): void
@@ -659,26 +564,6 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
     }
 
     /**
-     * Test inquiry status update and deletion return localized Indonesian flash notifications.
-     */
-    public function test_inquiry_status_and_delete_flash_notifications_are_in_indonesian(): void
-    {
-        $inquiry = Inquiry::factory()->create(['status' => 'baru']);
-
-        // 1. Status update flash
-        $statusRes = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'dihubungi',
-        ]);
-        $statusRes->assertStatus(302);
-        $statusRes->assertSessionHas('success', 'Status pesan konsultasi berhasil diperbarui.');
-
-        // 2. Delete inquiry flash
-        $deleteRes = $this->actingAs($this->admin)->delete("/admin/inquiries/{$inquiry->id}");
-        $deleteRes->assertRedirect(route('admin.inquiries.index'));
-        $deleteRes->assertSessionHas('success', 'Pesan konsultasi berhasil dihapus.');
-    }
-
-    /**
      * Test gallery CRUD operations return localized Indonesian flash notifications.
      */
     public function test_gallery_crud_flash_notifications_are_in_indonesian(): void
@@ -720,117 +605,12 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Suite 5: Bilingual Status Workflow Cohesion & Mathematical Aggregation
+    | Suite 5: Frontend Layout, Anti-CLS Design & Component Audit
     |--------------------------------------------------------------------------
     */
 
     /**
-     * Stress-test that inquiry filtering returns identical result sets whether
-     * queried using Indonesian or English aliases ('baru' vs 'new', 'dihubungi' vs 'contacted').
-     */
-    public function test_inquiry_bilingual_status_filter_cohesion(): void
-    {
-        Inquiry::factory()->count(3)->create(['status' => 'new']);
-        Inquiry::factory()->count(2)->create(['status' => 'baru']);
-        Inquiry::factory()->count(4)->create(['status' => 'contacted']);
-        Inquiry::factory()->count(1)->create(['status' => 'dihubungi']);
-        Inquiry::factory()->count(2)->create(['status' => 'archived']);
-        Inquiry::factory()->count(3)->create(['status' => 'diarsipkan']);
-
-        // Total: 5 (new/baru), 5 (contacted/dihubungi), 5 (archived/diarsipkan) = 15
-
-        // Filter by 'baru' vs 'new'
-        $resBaru = $this->actingAs($this->admin)->get('/admin/inquiries?status=baru');
-        $resNew = $this->actingAs($this->admin)->get('/admin/inquiries?status=new');
-
-        $resBaru->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-        $resNew->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-
-        // Filter by 'dihubungi' vs 'contacted'
-        $resDihubungi = $this->actingAs($this->admin)->get('/admin/inquiries?status=dihubungi');
-        $resContacted = $this->actingAs($this->admin)->get('/admin/inquiries?status=contacted');
-
-        $resDihubungi->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-        $resContacted->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-
-        // Filter by 'diarsipkan' vs 'archived'
-        $resDiarsipkan = $this->actingAs($this->admin)->get('/admin/inquiries?status=diarsipkan');
-        $resArchived = $this->actingAs($this->admin)->get('/admin/inquiries?status=archived');
-
-        $resDiarsipkan->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-        $resArchived->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 5));
-    }
-
-    /**
-     * Test that inquiry status counts obey strict mathematical cohesion:
-     * count(all) == count(baru) + count(dihubungi) + count(diarsipkan).
-     */
-    public function test_inquiry_status_counts_aggregation_mathematical_integrity(): void
-    {
-        Inquiry::factory()->count(4)->create(['status' => 'baru']);
-        Inquiry::factory()->count(3)->create(['status' => 'dihubungi']);
-        Inquiry::factory()->count(2)->create(['status' => 'diarsipkan']);
-
-        $response = $this->actingAs($this->admin)->get('/admin/inquiries');
-
-        $response->assertInertia(function (Assert $page) {
-            $props = $page->toArray()['props'];
-            $counts = $props['status_counts'];
-
-            $this->assertSame(9, $counts['all']);
-            $this->assertSame(4, $counts['baru']);
-            $this->assertSame(3, $counts['dihubungi']);
-            $this->assertSame(2, $counts['diarsipkan']);
-            $this->assertSame($counts['all'], $counts['baru'] + $counts['dihubungi'] + $counts['diarsipkan']);
-        });
-
-        // Also assert Dashboard KPI agrees exactly with status_counts.baru
-        $dashResponse = $this->actingAs($this->admin)->get('/admin');
-        $dashResponse->assertInertia(function (Assert $page) {
-            $props = $page->toArray()['props'];
-            $metrics = $props['metrics'];
-
-            $this->assertSame(9, $metrics['total_inquiries']);
-            $this->assertSame(4, $metrics['new_inquiries']);
-        });
-    }
-
-    /**
-     * Stress-test inquiry search with adversarial symbols, whitespace, and Unicode.
-     */
-    public function test_inquiries_search_resilience_with_special_characters(): void
-    {
-        Inquiry::factory()->create([
-            'name' => 'Wayan & Ketut Studio',
-            'email' => 'ketut+studio@example.com',
-            'site_location' => 'Denpasar (Sector 5)',
-        ]);
-
-        $adversarialQueries = [
-            'Wayan & Ketut',
-            'ketut+studio',
-            '(Sector 5)',
-            '   Wayan   ',
-            '\' OR 1=1 --',
-            '<script>alert(1)</script>',
-            'NonExistentQuery_XYZ999',
-        ];
-
-        foreach ($adversarialQueries as $query) {
-            $res = $this->actingAs($this->admin)->get('/admin/inquiries?search=' . urlencode($query));
-            $res->assertStatus(200);
-            $res->assertInertia(fn (Assert $page) => $page->component('Admin/Inquiries/Index'));
-        }
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Suite 6: Frontend Layout, Anti-CLS Design & Component Audit
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Test that AdminLayout.jsx includes required botanical color tokens and accessible structure.
+     * Test that AdminLayout.jsx includes required 4-color Soft & Organic Luxury tokens and accessible structure.
      */
     public function test_admin_layout_botanical_color_tokens_and_accessibility(): void
     {
@@ -839,10 +619,11 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
 
         $content = file_get_contents($layoutPath);
 
-        // Core botanical palette tokens
-        $this->assertStringContainsString('#1C2A21', $content, 'Expected Forest Green (#1C2A21) token');
-        $this->assertStringContainsString('#F9F8F6', $content, 'Expected Warm Rice/Paper (#F9F8F6) token');
-        $this->assertStringContainsString('#E6E2DD', $content, 'Expected Limestone Border (#E6E2DD) token');
+        // Core 4-color Soft & Organic Luxury palette tokens
+        $this->assertStringContainsString('#0D0D0D', $content, 'Expected Jet Black (#0D0D0D) token');
+        $this->assertStringContainsString('#224F10', $content, 'Expected Forest Green (#224F10) token');
+        $this->assertStringContainsString('#EAFFD0', $content, 'Expected Soft Ivory (#EAFFD0) token');
+        $this->assertStringContainsString('#B0E454', $content, 'Expected Lime Green (#B0E454) token');
 
         // Accessibility attributes
         $this->assertStringContainsString('aria-label=', $content, 'Expected aria-label attributes for accessibility');
@@ -861,7 +642,7 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
 
         // Anti-CLS aspect ratio placeholder
         $this->assertStringContainsString('aspect-[4/3]', $content);
-        $this->assertStringContainsString('bg-[#E6E2DD]', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
 
         // Image optimization attributes
         $this->assertStringContainsString('loading="lazy"', $content);
@@ -873,7 +654,7 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
     }
 
     /**
-     * Audit component file locations and paths as required by PROJECT.md.
+     * Audit component file locations and verify deleted inquiry pages are absent.
      */
     public function test_admin_component_file_locations_audit(): void
     {
@@ -881,13 +662,16 @@ class ChallengerM5_2_FrontendLocalizationStressTest extends TestCase
         $authLoginPath = resource_path('js/Pages/Admin/Auth/Login.jsx');
         $this->assertFileExists($authLoginPath, 'Expected Login component at resources/js/Pages/Admin/Auth/Login.jsx');
 
-        // All administrative views exist
+        // All active administrative views exist
         $this->assertFileExists(resource_path('js/Pages/Admin/Dashboard/Index.jsx'));
-        $this->assertFileExists(resource_path('js/Pages/Admin/Inquiries/Index.jsx'));
-        $this->assertFileExists(resource_path('js/Pages/Admin/Inquiries/Show.jsx'));
+        $this->assertFileExists(resource_path('js/Pages/Admin/Profile/Edit.jsx'));
         $this->assertFileExists(resource_path('js/Pages/Admin/Projects/Index.jsx'));
         $this->assertFileExists(resource_path('js/Pages/Admin/Projects/Create.jsx'));
         $this->assertFileExists(resource_path('js/Pages/Admin/Projects/Edit.jsx'));
         $this->assertFileExists(resource_path('js/Pages/Admin/Projects/Gallery.jsx'));
+
+        // Legacy inquiry admin pages are deleted
+        $this->assertFileDoesNotExist(resource_path('js/Pages/Admin/Inquiries/Index.jsx'));
+        $this->assertFileDoesNotExist(resource_path('js/Pages/Admin/Inquiries/Show.jsx'));
     }
 }

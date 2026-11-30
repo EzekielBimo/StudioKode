@@ -78,7 +78,7 @@ class ProjectImageController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $project) {
-            if ($request->has('orders') && is_array($request->input('orders'))) {
+            if (!empty($request->input('orders')) && is_array($request->input('orders'))) {
                 foreach ($request->input('orders') as $item) {
                     if (isset($item['id'], $item['sort_order'])) {
                         ProjectImage::where('id', $item['id'])
@@ -86,7 +86,7 @@ class ProjectImageController extends Controller
                             ->update(['sort_order' => (int) $item['sort_order']]);
                     }
                 }
-            } elseif ($request->has('image_ids') && is_array($request->input('image_ids'))) {
+            } elseif (!empty($request->input('image_ids')) && is_array($request->input('image_ids'))) {
                 foreach ($request->input('image_ids') as $index => $imageId) {
                     ProjectImage::where('id', $imageId)
                         ->where('project_id', $project->id)

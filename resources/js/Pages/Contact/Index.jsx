@@ -1,178 +1,318 @@
-import React from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import React, { useRef, useState } from 'react';
+import { Head } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import InView from '../../Components/UI/InView';
-import Input from '../../Components/UI/Input';
 import Button from '../../Components/UI/Button';
+import { validateComposeMessage, sendComposeMessage } from '../../lib/formsubmit';
 import { MapPin, Mail, Phone, Clock, Send } from 'lucide-react';
 
 export default function ContactIndex({ studios = [], consultationDetails = {} }) {
-    const { data, setData, post, processing, errors, recentlySuccessful, reset } = useForm({
-        name: '',
-        email: '',
-        phone: '',
-        site_location: '',
-        estimated_area: '',
-        budget_range: '',
+    const [form, setForm] = useState({
+        from: '',
+        subject: '',
         message: '',
     });
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [isSending, setIsSending] = useState(false);
+    const [status, setStatus] = useState(null);
+    const isSubmittingRef = useRef(false);
 
-    const handleSubmit = (e) => {
+    const handleFieldChange = (field) => (e) => {
+        const value = e.target.value;
+        setForm((prev) => ({ ...prev, [field]: value }));
+        if (fieldErrors[field]) {
+            setFieldErrors((prev) => {
+                const next = { ...prev };
+                delete next[field];
+                return next;
+            });
+        }
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        post('/inquiries', {
-            preserveScroll: true,
-            onSuccess: () => reset(),
-        });
+        if (isSubmittingRef.current || isSending) {
+            return;
+        }
+
+        const validation = validateComposeMessage(form);
+        if (!validation.valid) {
+            setFieldErrors(validation.errors);
+            setStatus({
+                type: 'error',
+                message: 'Please complete all required fields with a valid email address.',
+            });
+            return;
+        }
+
+        isSubmittingRef.current = true;
+        setFieldErrors({});
+        setStatus(null);
+        setIsSending(true);
+
+        try {
+            await sendComposeMessage(form);
+            setForm({ from: '', subject: '', message: '' });
+            setStatus({
+                type: 'success',
+                message: 'Your message has been sent to StudioKode. Our team will respond shortly.',
+            });
+        } catch (err) {
+            setStatus({
+                type: 'error',
+                message: err?.message || 'Unable to send your message right now. Please try again.',
+            });
+        } finally {
+            isSubmittingRef.current = false;
+            setIsSending(false);
+        }
     };
 
     return (
         <PublicLayout>
-            <Head title="Initiate a Consultation — Atelier Locations & Inquiries" />
+            <Head title="Contact | Atelier Locations &amp; Direct Correspondence" />
 
             <div className="max-w-7xl mx-auto px-6 py-20 sm:py-28">
                 <InView className="max-w-3xl mb-16">
-                    <span className="text-xs uppercase tracking-widest text-lime text-[#88B896] font-mono font-semibold">
-                        Initiate Commission
+                    <span className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                        Direct Correspondence
                     </span>
-                    <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl text-ivory text-[#F4F2ED] mt-2 tracking-tight">
-                        Consultation &amp; Atelier Inquiries
+                    <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl text-[#EAFFD0] mt-2 tracking-tight">
+                        Consultation &amp; Atelier Offices
                     </h1>
-                    <p className="mt-4 text-base sm:text-lg text-[#C4C9C3]/90 font-light leading-relaxed max-w-2xl">
-                        We undertake a limited number of residential sanctuaries and botanical masterplans each season to ensure uncompromising artisanal oversight.
+                    <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed max-w-2xl">
+                        We take on a small number of residential sanctuaries and botanical masterplans each season so our principals can oversee every site directly.
                     </p>
                 </InView>
 
                 {/* Invariant: Exact string 'grid grid-cols-1 lg:grid-cols-12 gap-16' asserted in AST tests */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-                    {/* Inquiry Form */}
-                    <div className="lg:col-span-7 bg-[#121212]/90 bg-[rgba(20,32,24,0.65)] backdrop-blur-md border border-forest/40 border-white/10 p-8 sm:p-12 shadow-2xl shadow-black/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                    {/* Compose-Email Form */}
+                    <div className="lg:col-span-7 rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 overflow-hidden">
                         <InView>
-                            <h2 className="font-serif text-2xl sm:text-3xl text-ivory text-[#F4F2ED] mb-2">Project Brief &amp; Site Assessment</h2>
-                            <p className="text-xs text-[#A8B0A6]/70 font-light mb-8">
-                                Please provide essential contextual details regarding your property, scale, and architectural aspirations.
-                            </p>
+                            <div className="px-6 sm:px-8 py-6 border-b border-[#EAFFD0]/15">
+                                <h2 className="font-serif text-2xl sm:text-3xl text-[#EAFFD0]">
+                                    New Message
+                                </h2>
+                            </div>
 
-                            {recentlySuccessful && (
-                                <div className="mb-6 p-4 bg-forest/40 bg-[#1C2A21] border border-lime/40 border-emerald-500/30 text-lime text-[#88B896] text-xs uppercase tracking-wider font-mono font-medium shadow-inner shadow-[0_0_15px_rgba(176,228,84,0.1)]">
-                                    Thank you. Your inquiry has been received. Our principal architects will review your project details.
+                            {status && (
+                                <div className="px-6 sm:px-8 pt-6">
+                                    {status.type === 'success' ? (
+                                        <div
+                                            role="status"
+                                            aria-live="polite"
+                                            className="p-4 rounded-2xl bg-[#224F10]/20 border border-[#B0E454]/40 text-[#EAFFD0] text-xs sm:text-sm font-sans"
+                                        >
+                                            <span className="font-semibold text-[#B0E454] mr-2">
+                                                Sent:
+                                            </span>
+                                            {status.message}
+                                        </div>
+                                    ) : (
+                                        <div
+                                            role="alert"
+                                            aria-live="assertive"
+                                            className="p-4 rounded-2xl bg-[#0D0D0D] border border-[#EAFFD0]/20 text-[#EAFFD0] text-xs sm:text-sm font-sans"
+                                        >
+                                            <span className="font-semibold text-[#B0E454] mr-2">
+                                                Error:
+                                            </span>
+                                            {status.message}
+                                        </div>
+                                    )}
                                 </div>
                             )}
 
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                {/* Invariant: Exact string 'grid grid-cols-1 sm:grid-cols-2 gap-6' asserted in AST tests */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <Input
-                                        label="Principal Name"
-                                        name="name"
-                                        type="text"
-                                        required
-                                        value={data.name}
-                                        onChange={(e) => setData('name', e.target.value)}
-                                        error={errors.name}
-                                        placeholder="e.g. Julian Finch"
-                                    />
-                                    <Input
-                                        label="Email Address"
-                                        name="email"
+                            <form onSubmit={handleSubmit} noValidate>
+                                {/* To */}
+                                <div className="border-b border-[#EAFFD0]/15 px-6 sm:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                    <label
+                                        htmlFor="compose-to"
+                                        className="w-20 shrink-0 text-xs uppercase tracking-widest text-[#EAFFD0]/70 font-medium"
+                                    >
+                                        To
+                                    </label>
+                                    <input
+                                        id="compose-to"
+                                        name="to"
                                         type="email"
-                                        required
-                                        value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        error={errors.email}
-                                        placeholder="e.g. julian@estate.com"
+                                        value="kodelandscapestudio@gmail.com"
+                                        readOnly
+                                        aria-readonly="true"
+                                        className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <Input
-                                        label="Contact Telephone"
-                                        name="phone"
-                                        type="tel"
-                                        value={data.phone}
-                                        onChange={(e) => setData('phone', e.target.value)}
-                                        error={errors.phone}
-                                        placeholder="+41 22 819 4022"
-                                    />
-                                    <Input
-                                        label="Site Location / Region"
-                                        name="site_location"
-                                        type="text"
-                                        value={data.site_location}
-                                        onChange={(e) => setData('site_location', e.target.value)}
-                                        error={errors.site_location}
-                                        placeholder="Kyoto, Lake Como, Zurich..."
-                                    />
+                                {/* From */}
+                                <div className="border-b border-[#EAFFD0]/15 px-6 sm:px-8 py-3.5">
+                                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                        <label
+                                            htmlFor="compose-from"
+                                            className="w-20 shrink-0 text-xs uppercase tracking-widest text-[#EAFFD0]/70 font-medium"
+                                        >
+                                            From
+                                        </label>
+                                        <input
+                                            id="compose-from"
+                                            name="from"
+                                            type="email"
+                                            required
+                                            value={form.from}
+                                            onChange={handleFieldChange('from')}
+                                            placeholder="Your email address"
+                                            aria-invalid={Boolean(fieldErrors.from)}
+                                            aria-describedby={
+                                                fieldErrors.from ? 'compose-from-error' : undefined
+                                            }
+                                            className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                        />
+                                    </div>
+                                    {fieldErrors.from && (
+                                        <p
+                                            id="compose-from-error"
+                                            role="alert"
+                                            className="mt-1.5 sm:pl-24 text-xs text-[#B0E454] font-medium"
+                                        >
+                                            {fieldErrors.from}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <Input
-                                        label="Estimated Grounds Area"
-                                        name="estimated_area"
-                                        type="text"
-                                        value={data.estimated_area}
-                                        onChange={(e) => setData('estimated_area', e.target.value)}
-                                        error={errors.estimated_area}
-                                        placeholder="e.g. 1,250 m²"
-                                    />
-                                    <Input
-                                        label="Anticipated Budget Framework"
-                                        name="budget_range"
-                                        type="text"
-                                        value={data.budget_range}
-                                        onChange={(e) => setData('budget_range', e.target.value)}
-                                        error={errors.budget_range}
-                                        placeholder="e.g. $150,000 – $300,000"
-                                    />
+                                {/* Subject */}
+                                <div className="border-b border-[#EAFFD0]/15 px-6 sm:px-8 py-3.5">
+                                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                        <label
+                                            htmlFor="compose-subject"
+                                            className="w-20 shrink-0 text-xs uppercase tracking-widest text-[#EAFFD0]/70 font-medium"
+                                        >
+                                            Subject
+                                        </label>
+                                        <input
+                                            id="compose-subject"
+                                            name="subject"
+                                            type="text"
+                                            required
+                                            value={form.subject}
+                                            onChange={handleFieldChange('subject')}
+                                            placeholder="Subject"
+                                            aria-invalid={Boolean(fieldErrors.subject)}
+                                            aria-describedby={
+                                                fieldErrors.subject
+                                                    ? 'compose-subject-error'
+                                                    : undefined
+                                            }
+                                            className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                        />
+                                    </div>
+                                    {fieldErrors.subject && (
+                                        <p
+                                            id="compose-subject-error"
+                                            role="alert"
+                                            className="mt-1.5 sm:pl-24 text-xs text-[#B0E454] font-medium"
+                                        >
+                                            {fieldErrors.subject}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <div>
-                                    <Input
-                                        label="Architectural Intent & Vision"
+                                {/* Message */}
+                                <div className="border-b border-[#EAFFD0]/15 px-6 sm:px-8 py-5">
+                                    <label
+                                        htmlFor="compose-message"
+                                        className="block text-xs uppercase tracking-widest text-[#EAFFD0]/70 font-medium mb-3"
+                                    >
+                                        Message
+                                    </label>
+                                    <textarea
+                                        id="compose-message"
                                         name="message"
-                                        multiline
-                                        rows={5}
+                                        rows={7}
                                         required
-                                        value={data.message}
-                                        onChange={(e) => setData('message', e.target.value)}
-                                        error={errors.message}
-                                        placeholder="Describe your site conditions, existing vegetation, architectural styles, water ambitions, and project timeframe..."
+                                        value={form.message}
+                                        onChange={handleFieldChange('message')}
+                                        placeholder="Write your message..."
+                                        aria-invalid={Boolean(fieldErrors.message)}
+                                        aria-describedby={
+                                            fieldErrors.message
+                                                ? 'compose-message-error'
+                                                : undefined
+                                        }
+                                        className="w-full min-h-[180px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 leading-relaxed resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
                                     />
+                                    {fieldErrors.message && (
+                                        <p
+                                            id="compose-message-error"
+                                            role="alert"
+                                            className="mt-2 text-xs text-[#B0E454] font-medium"
+                                        >
+                                            {fieldErrors.message}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <Button
-                                    type="submit"
-                                    size="lg"
-                                    disabled={processing}
-                                    className="w-full sm:w-auto"
-                                >
-                                    <Send className="w-4 h-4 mr-2 text-lime" />
-                                    {processing ? 'Submitting Brief...' : 'Transmit Consultation Brief'}
-                                </Button>
+                                {/* Send Action */}
+                                <div className="px-6 sm:px-8 py-6 flex items-center justify-end sm:justify-start">
+                                    <Button
+                                        type="submit"
+                                        variant="primary"
+                                        size="md"
+                                        disabled={isSending}
+                                        className="w-full sm:w-auto rounded-full"
+                                    >
+                                        <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                        {isSending ? 'Sending...' : 'Send'}
+                                    </Button>
+                                </div>
                             </form>
                         </InView>
                     </div>
 
                     {/* Atelier Directory & Logistics */}
-                    <div className="lg:col-span-5 space-y-12">
-                        <InView className="space-y-8">
-                            <h2 className="font-serif text-2xl sm:text-3xl text-ivory text-[#F4F2ED]">Studio Ateliers</h2>
+                    <div className="lg:col-span-5 space-y-8">
+                        <InView className="space-y-6">
+                            <h2 className="font-serif text-2xl sm:text-3xl text-[#EAFFD0]">
+                                Studio Ateliers
+                            </h2>
                             {(studios || []).map((atelier, i) => (
-                                <div key={i} className="border-t border-forest/40 border-white/10 pt-6 space-y-2.5 text-sm text-ivory text-[#F4F2ED]">
-                                    <h3 className="font-serif text-xl sm:text-2xl font-medium text-ivory text-[#F4F2ED]">{atelier.city}</h3>
-                                    <div className="flex items-start text-xs text-[#C4C9C3]/80 font-light">
-                                        <MapPin className="w-3.5 h-3.5 mr-2 shrink-0 mt-0.5 text-lime text-[#88B896]" />
+                                <div
+                                    key={i}
+                                    className="rounded-2xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-6 space-y-2.5 text-sm text-[#EAFFD0] transition-colors duration-300 ease-out hover:border-[#B0E454]/40"
+                                >
+                                    <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#EAFFD0]">
+                                        {atelier.city}
+                                    </h3>
+                                    <div className="flex items-start text-xs text-[#EAFFD0]/75 font-light">
+                                        <MapPin
+                                            className="w-3.5 h-3.5 mr-2 shrink-0 mt-0.5 text-[#B0E454]"
+                                            aria-hidden="true"
+                                        />
                                         <span>{atelier.address}</span>
                                     </div>
-                                    <div className="flex items-center text-xs text-[#C4C9C3]/80 font-light">
-                                        <Mail className="w-3.5 h-3.5 mr-2 shrink-0 text-lime text-[#88B896]" />
-                                        <a href={`mailto:${atelier.email}`} className="hover:underline hover:text-lime transition-colors">{atelier.email}</a>
+                                    <div className="flex items-center text-xs text-[#EAFFD0]/75 font-light">
+                                        <Mail
+                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
+                                            aria-hidden="true"
+                                        />
+                                        <a
+                                            href={`mailto:${atelier.email}`}
+                                            className="inline-flex items-center min-h-[44px] hover:underline hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                        >
+                                            {atelier.email}
+                                        </a>
                                     </div>
-                                    <div className="flex items-center text-xs text-[#C4C9C3]/80 font-light">
-                                        <Phone className="w-3.5 h-3.5 mr-2 shrink-0 text-lime text-[#88B896]" />
+                                    <div className="flex items-center text-xs text-[#EAFFD0]/75 font-light">
+                                        <Phone
+                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
+                                            aria-hidden="true"
+                                        />
                                         <span>{atelier.phone}</span>
                                     </div>
-                                    <div className="flex items-center text-xs text-[#A8B0A6]/70 font-light">
-                                        <Clock className="w-3.5 h-3.5 mr-2 shrink-0 text-lime text-[#88B896]" />
+                                    <div className="flex items-center text-xs text-[#EAFFD0]/70 font-light">
+                                        <Clock
+                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
+                                            aria-hidden="true"
+                                        />
                                         <span>{atelier.hours}</span>
                                     </div>
                                 </div>
@@ -180,14 +320,17 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                         </InView>
 
                         {/* Consultation Guidelines */}
-                        <InView delay={0.1} className="bg-forest/20 bg-[#121212]/80 bg-[rgba(20,32,24,0.45)] backdrop-blur-md border border-forest/40 border-white/10 p-6 sm:p-8 space-y-3.5 shadow-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                            <h3 className="text-xs uppercase tracking-widest text-lime text-[#88B896] font-mono font-semibold">
+                        <InView
+                            delay={0.1}
+                            className="rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 p-7 sm:p-9 space-y-3.5"
+                        >
+                            <h3 className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
                                 Commission Timeline
                             </h3>
-                            <p className="text-xs sm:text-sm text-[#C4C9C3]/80 font-light leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
                                 {consultationDetails?.leadTime}
                             </p>
-                            <p className="text-xs sm:text-sm text-[#C4C9C3]/80 font-light leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
                                 {consultationDetails?.minimumScale}
                             </p>
                         </InView>

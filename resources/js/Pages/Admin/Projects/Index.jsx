@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Plus,
@@ -9,15 +9,14 @@ import {
     Images,
     MapPin,
     Calendar,
-    Sparkles,
-    CheckCircle2,
-    Eye,
+    Award,
     Layers,
     Filter,
 } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { id } from '../../../lib/id';
-import { resolveImageUrl } from '../../../Components/Admin/ProjectGalleryManager';
+import { resolveImageUrl } from '../../../lib/media';
+import { getProjectPublishStatus } from '../../../lib/projects';
 
 export default function Index({ projects, filters = {} }) {
     const normalizeAdminCategory = (cat) => {
@@ -28,10 +27,22 @@ export default function Index({ projects, filters = {} }) {
         return cat;
     };
 
-    const [search, setSearch] = useState(filters.search || '');
-    const [featured, setFeatured] = useState(filters.featured ?? '');
-    const [category, setCategory] = useState(normalizeAdminCategory(filters.category ?? ''));
+    const [search, setSearch] = useState(filters?.search || '');
+    const [featured, setFeatured] = useState(filters?.featured ?? '');
+    const [category, setCategory] = useState(normalizeAdminCategory(filters?.category ?? ''));
     const [deletingId, setDeletingId] = useState(null);
+
+    useEffect(() => {
+        setSearch(filters?.search || '');
+    }, [filters?.search]);
+
+    useEffect(() => {
+        setFeatured(filters?.featured ?? '');
+    }, [filters?.featured]);
+
+    useEffect(() => {
+        setCategory(normalizeAdminCategory(filters?.category ?? ''));
+    }, [filters?.category]);
 
     // Normalize projects list whether paginated object or raw collection
     const projectList = Array.isArray(projects)
@@ -92,19 +103,19 @@ export default function Index({ projects, filters = {} }) {
     return (
         <AdminLayout title={id.projects.title}>
             {/* Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-white/10 gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#EAFFD0]/15 gap-4">
                 <div>
-                    <h1 className="font-serif text-3xl sm:text-4xl tracking-tight text-stone-100">
+                    <h1 className="font-serif text-3xl sm:text-4xl tracking-tight text-[#EAFFD0]">
                         {id.projects.title}
                     </h1>
-                    <p className="text-xs sm:text-sm text-stone-400 mt-1.5">
+                    <p className="text-xs sm:text-sm text-[#EAFFD0]/70 mt-1.5">
                         {id.projects.subtitle}
                     </p>
                 </div>
                 <div>
                     <Link
                         href="/admin/projects/create"
-                        className="inline-flex items-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-50 text-xs font-semibold rounded border border-emerald-400/30 shadow-[0_0_15px_rgba(16,185,129,0.2)] transition-all"
+                        className="inline-flex items-center space-x-2 px-5 py-2.5 min-h-[44px] bg-[#224F10] hover:bg-[#B0E454] text-[#EAFFD0] hover:text-[#0D0D0D] text-xs font-semibold rounded-full border border-[#B0E454]/40 hover:border-[#B0E454] transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                     >
                         <Plus className="w-4 h-4" />
                         <span>{id.projects.create_button}</span>
@@ -113,26 +124,28 @@ export default function Index({ projects, filters = {} }) {
             </div>
 
             {/* Filter Toolbar Card */}
-            <div className="bg-[#142018]/65 backdrop-blur-md border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] rounded mb-6 p-4 sm:p-5">
+            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 rounded-3xl mb-6 p-5 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     {/* Search Form */}
                     <form
                         onSubmit={handleSearchSubmit}
                         className="relative flex-1 max-w-lg"
                     >
-                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+                        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#B0E454] pointer-events-none" />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder={id.projects.search_placeholder}
-                            className="w-full pl-9 pr-9 py-2 text-xs border border-white/10 rounded bg-[#0E1310]/80 backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] text-stone-100 placeholder:text-stone-500 focus:bg-[#0E1310] focus:outline-none focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-colors"
+                            aria-label={id.projects.search_placeholder}
+                            className="w-full pl-10 pr-12 py-2.5 min-h-[44px] text-xs border border-[#EAFFD0]/15 rounded-2xl bg-[#224F10]/15 text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:bg-[#0D0D0D] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out"
                         />
                         {search && (
                             <button
                                 type="button"
                                 onClick={handleClearSearch}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-100"
+                                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#B0E454] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                aria-label="Hapus pencarian"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
@@ -141,27 +154,29 @@ export default function Index({ projects, filters = {} }) {
 
                     {/* Category & Featured Filter Dropdowns */}
                     <div className="flex flex-wrap items-center gap-3 self-end md:self-auto">
-                        <div className="flex items-center space-x-2 text-xs text-stone-400">
-                            <Filter className="w-3.5 h-3.5" />
+                        <div className="flex items-center space-x-2 text-xs text-[#EAFFD0]/70">
+                            <Filter className="w-3.5 h-3.5 text-[#B0E454]" />
                             <span>Kategori:</span>
                         </div>
                         <select
                             value={category}
                             onChange={(e) => handleCategoryChange(e.target.value)}
-                            className="text-xs px-3 py-2 border border-white/10 rounded bg-[#0E1310]/80 backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/50"
+                            aria-label={id.projects.table.category || 'Kategori'}
+                            className="text-xs px-4 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-2xl bg-[#0D0D0D] text-[#EAFFD0] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
                         >
                             <option value="">{id.projects.filter_all_categories || 'Semua Kategori'}</option>
                             <option value="Project Design">{id.projects.filter_category_design || 'Project Design'}</option>
                             <option value="Project Construction">{id.projects.filter_category_construction || 'Project Construction'}</option>
                         </select>
 
-                        <div className="flex items-center space-x-2 text-xs text-stone-400 ml-2">
+                        <div className="flex items-center space-x-2 text-xs text-[#EAFFD0]/70 ml-2">
                             <span>Unggulan:</span>
                         </div>
                         <select
                             value={featured}
                             onChange={(e) => handleFeaturedChange(e.target.value)}
-                            className="text-xs px-3 py-2 border border-white/10 rounded bg-[#0E1310]/80 backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/50"
+                            aria-label={id.projects.table.featured}
+                            className="text-xs px-4 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-2xl bg-[#0D0D0D] text-[#EAFFD0] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
                         >
                             <option value="">{id.projects.filter_all_featured}</option>
                             <option value="1">{id.projects.filter_featured}</option>
@@ -172,11 +187,11 @@ export default function Index({ projects, filters = {} }) {
             </div>
 
             {/* Projects Table Card */}
-            <div className="bg-[#142018]/65 backdrop-blur-md border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] rounded overflow-hidden">
+            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 rounded-3xl overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="border-b border-white/10 bg-[#0E1310]/70 text-[11px] uppercase tracking-wider text-stone-400 font-semibold">
+                            <tr className="border-b border-[#EAFFD0]/15 bg-[#0D0D0D] text-[11px] uppercase tracking-wider text-[#B0E454] font-semibold">
                                 <th className="py-3 px-4 w-20">{id.projects.table.thumbnail}</th>
                                 <th className="py-3 px-4">{id.projects.table.title}</th>
                                 <th className="py-3 px-4">{id.projects.table.category || 'Kategori'}</th>
@@ -188,12 +203,12 @@ export default function Index({ projects, filters = {} }) {
                                 <th className="py-3 px-4 text-right">{id.projects.table.actions}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5 text-xs">
+                        <tbody className="divide-y divide-[#EAFFD0]/10 text-xs">
                             {projectList.length === 0 ? (
                                 <tr>
-                                    <td colSpan="9" className="py-12 text-center text-stone-400">
-                                        <Layers className="w-10 h-10 mx-auto text-stone-500/40 mb-2" />
-                                        <p className="text-sm font-medium text-stone-300">
+                                    <td colSpan="9" className="py-12 text-center text-[#EAFFD0]/70">
+                                        <Layers className="w-10 h-10 mx-auto text-[#B0E454]/60 mb-2" />
+                                        <p className="text-sm font-medium text-[#EAFFD0]">
                                             {search || featured !== '' || category !== ''
                                                 ? id.projects.empty_filtered
                                                 : id.projects.empty_state}
@@ -202,18 +217,18 @@ export default function Index({ projects, filters = {} }) {
                                 </tr>
                             ) : (
                                 projectList.map((project) => {
-                                    const isPublished = Boolean(project.published_at);
+                                    const publishStatus = getProjectPublishStatus(project.published_at);
                                     const isFeatured = Boolean(project.is_featured);
                                     const imagesCount = project.images_count ?? (project.images ? project.images.length : 0);
 
                                     return (
                                         <tr
                                             key={project.id}
-                                            className="hover:bg-white/[0.03] transition-colors"
+                                            className="hover:bg-[#224F10]/15 transition-colors duration-300 ease-out"
                                         >
                                             {/* Thumbnail */}
                                             <td className="py-3 px-4">
-                                                <div className="w-16 h-12 aspect-[4/3] rounded overflow-hidden bg-[#0E1310] border border-white/10 shrink-0">
+                                                <div className="w-16 h-12 aspect-[4/3] rounded-xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 shrink-0">
                                                     <img
                                                         src={resolveImageUrl(project.cover_image)}
                                                         alt={project.title}
@@ -226,20 +241,20 @@ export default function Index({ projects, filters = {} }) {
 
                                             {/* Title & Client */}
                                             <td className="py-3 px-4">
-                                                <div className="font-medium text-stone-100">
+                                                <div className="font-medium text-[#EAFFD0]">
                                                     <Link
                                                         href={`/admin/projects/${project.id}/edit`}
-                                                        className="hover:text-emerald-300 transition-colors font-semibold"
+                                                        className="inline-flex items-center min-h-[44px] hover:text-[#B0E454] rounded-lg transition-colors duration-300 ease-out font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                                     >
                                                         {project.title}
                                                     </Link>
                                                 </div>
                                                 {project.client ? (
-                                                    <div className="text-[11px] text-stone-400 mt-0.5">
+                                                    <div className="text-[11px] text-[#EAFFD0]/70 mt-0.5">
                                                         {project.client}
                                                     </div>
                                                 ) : (
-                                                    <div className="text-[11px] text-stone-500 italic mt-0.5">
+                                                    <div className="text-[11px] text-[#EAFFD0]/65 italic mt-0.5">
                                                         Klien privat
                                                     </div>
                                                 )}
@@ -247,37 +262,41 @@ export default function Index({ projects, filters = {} }) {
 
                                             {/* Category */}
                                             <td className="py-3 px-4 whitespace-nowrap">
-                                                <span className="px-2.5 py-1 rounded text-[10px] font-medium tracking-wide bg-emerald-950/60 text-emerald-300 border border-emerald-500/20">
+                                                <span className="px-3 py-1 rounded-full text-[10px] font-medium tracking-wide bg-[#224F10]/20 text-[#EAFFD0] border border-[#EAFFD0]/15">
                                                     {project.category || 'Project Design'}
                                                 </span>
                                             </td>
 
                                             {/* Location & Year */}
                                             <td className="py-3 px-4 whitespace-nowrap">
-                                                <div className="flex items-center space-x-1.5 text-stone-200">
-                                                    <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                                <div className="flex items-center space-x-1.5 text-[#EAFFD0]">
+                                                    <MapPin className="w-3.5 h-3.5 text-[#B0E454] shrink-0" />
                                                     <span>{project.location}</span>
                                                 </div>
-                                                <div className="flex items-center space-x-1 text-[11px] text-stone-400 mt-0.5">
-                                                    <Calendar className="w-3 h-3 text-stone-500 shrink-0" />
+                                                <div className="flex items-center space-x-1 text-[11px] text-[#EAFFD0]/70 mt-0.5">
+                                                    <Calendar className="w-3 h-3 text-[#EAFFD0]/65 shrink-0" />
                                                     <span>{project.year}</span>
                                                 </div>
                                             </td>
 
                                             {/* Area */}
-                                            <td className="py-3 px-4 font-mono text-[11px] text-stone-300 whitespace-nowrap">
+                                            <td className="py-3 px-4 font-sans tabular-nums text-[11px] text-[#EAFFD0]/75 whitespace-nowrap">
                                                 {project.area_size}
                                             </td>
 
                                             {/* Publication Status */}
                                             <td className="py-3 px-4 text-center whitespace-nowrap">
-                                                {isPublished ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                                        {id.projects.filter_published}
+                                                {publishStatus === 'published' ? (
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40">
+                                                        {id.status.terbit}
+                                                    </span>
+                                                ) : publishStatus === 'scheduled' ? (
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#224F10]/15 text-[#EAFFD0]/75 border border-[#EAFFD0]/15">
+                                                        {id.status.terjadwal}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-stone-800/60 text-stone-400 border border-white/10">
-                                                        {id.projects.filter_draft}
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0D0D0D] text-[#EAFFD0]/70 border border-[#EAFFD0]/20">
+                                                        {id.status.draf}
                                                     </span>
                                                 )}
                                             </td>
@@ -285,12 +304,12 @@ export default function Index({ projects, filters = {} }) {
                                             {/* Featured Status */}
                                             <td className="py-3 px-4 text-center whitespace-nowrap">
                                                 {isFeatured ? (
-                                                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                                        <Sparkles className="w-3 h-3 text-amber-300" />
+                                                    <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#B0E454]/15 text-[#B0E454] border border-[#B0E454]/40">
+                                                        <Award className="w-3 h-3 text-[#B0E454]" />
                                                         <span>{id.status.unggulan}</span>
                                                     </span>
                                                 ) : (
-                                                    <span className="text-stone-600 text-xs">—</span>
+                                                    <span className="text-[#EAFFD0]/65 text-xs">-</span>
                                                 )}
                                             </td>
 
@@ -298,9 +317,9 @@ export default function Index({ projects, filters = {} }) {
                                             <td className="py-3 px-4 text-center whitespace-nowrap">
                                                 <Link
                                                     href={`/admin/projects/${project.id}/edit#gallery`}
-                                                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-medium bg-white/5 text-emerald-300 border border-white/10 hover:bg-white/10 transition-colors"
+                                                    className="inline-flex items-center space-x-1 px-3.5 py-2 min-h-[44px] rounded-full text-[11px] font-medium bg-[#224F10]/20 text-[#EAFFD0] border border-[#EAFFD0]/15 hover:bg-[#224F10]/40 hover:border-[#B0E454]/40 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                                 >
-                                                    <Images className="w-3 h-3 text-emerald-400" />
+                                                    <Images className="w-3 h-3 text-[#B0E454]" />
                                                     <span>{imagesCount} Foto</span>
                                                 </Link>
                                             </td>
@@ -310,15 +329,17 @@ export default function Index({ projects, filters = {} }) {
                                                 <div className="flex items-center justify-end space-x-2">
                                                     <Link
                                                         href={`/admin/projects/${project.id}/edit`}
-                                                        className="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded border border-white/10 hover:border-emerald-500/30 transition-colors"
+                                                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#B0E454] hover:bg-[#B0E454] hover:text-[#0D0D0D] rounded-full border border-[#EAFFD0]/15 hover:border-[#B0E454] transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                                         title={id.common.edit}
+                                                        aria-label={id.common.edit}
                                                     >
                                                         <Edit3 className="w-3.5 h-3.5" />
                                                     </Link>
                                                     <Link
                                                         href={`/admin/projects/${project.id}/edit#gallery`}
-                                                        className="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded border border-white/10 hover:border-emerald-500/30 transition-colors"
+                                                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#EAFFD0] hover:bg-[#B0E454] hover:text-[#0D0D0D] rounded-full border border-[#EAFFD0]/15 hover:border-[#B0E454] transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                                         title={id.projects.manage_gallery}
+                                                        aria-label={id.projects.manage_gallery}
                                                     >
                                                         <Images className="w-3.5 h-3.5" />
                                                     </Link>
@@ -326,8 +347,9 @@ export default function Index({ projects, filters = {} }) {
                                                         type="button"
                                                         onClick={() => handleDelete(project)}
                                                         disabled={deletingId === project.id}
-                                                        className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded border border-rose-500/30 disabled:opacity-50 transition-colors"
+                                                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#EAFFD0] bg-[#0D0D0D] hover:text-[#B0E454] hover:bg-[#224F10]/20 rounded-full border border-[#EAFFD0]/20 hover:border-[#B0E454] disabled:opacity-50 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                                         title={id.common.delete}
+                                                        aria-label={id.common.delete}
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
                                                     </button>
@@ -343,25 +365,25 @@ export default function Index({ projects, filters = {} }) {
 
                 {/* Pagination Controls */}
                 {paginationLinks && paginationLinks.length > 3 && (
-                    <div className="p-4 sm:p-5 border-t border-white/10 flex items-center justify-between">
-                        <div className="flex items-center space-x-1 mx-auto sm:mx-0">
+                    <div className="p-4 sm:p-5 border-t border-[#EAFFD0]/15 flex items-center justify-between">
+                        <div className="flex items-center space-x-1.5 mx-auto sm:mx-0">
                             {paginationLinks.map((link, idx) =>
                                 link.url ? (
                                     <Link
                                         key={idx}
                                         href={link.url}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
-                                        className={`px-3 py-1.5 text-xs rounded border transition-colors ${
+                                        className={`px-3.5 py-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs rounded-full border transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
                                             link.active
-                                                ? 'bg-emerald-600 text-stone-50 border-emerald-400/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
-                                                : 'text-stone-400 border-white/10 hover:bg-white/5 hover:text-stone-200'
+                                                ? 'bg-[#224F10] text-[#EAFFD0] border-[#B0E454]/40'
+                                                : 'text-[#EAFFD0]/70 border-[#EAFFD0]/15 hover:bg-[#224F10]/20 hover:text-[#EAFFD0] hover:border-[#B0E454]/40'
                                         }`}
                                     />
                                 ) : (
                                     <span
                                         key={idx}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
-                                        className="px-3 py-1.5 text-xs rounded border border-transparent text-stone-600"
+                                        className="px-3.5 py-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs rounded-full border border-transparent text-[#EAFFD0]/65"
                                     />
                                 )
                             )}

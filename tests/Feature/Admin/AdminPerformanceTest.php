@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\User;
@@ -105,7 +104,7 @@ class AdminPerformanceTest extends TestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Tier 2: Strict Query Budgets on Dashboard & Inquiries
+    | Tier 2: Strict Query Budgets on Dashboard
     |--------------------------------------------------------------------------
     */
 
@@ -116,7 +115,6 @@ class AdminPerformanceTest extends TestCase
     public function test_admin_dashboard_adheres_to_query_budget(): void
     {
         Project::factory()->count(10)->create();
-        Inquiry::factory()->count(10)->create();
 
         $queryCount = 0;
         DB::listen(function () use (&$queryCount) {
@@ -131,30 +129,6 @@ class AdminPerformanceTest extends TestCase
             6,
             $queryCount,
             "Dashboard query budget exceeded: executed {$queryCount} queries (budget: 6)."
-        );
-    }
-
-    /**
-     * Tier 2: Inquiries index adheres to strict query budget with pagination and status counts.
-     * Feature 25: Database Query Eager Loading (R6)
-     */
-    public function test_admin_inquiries_index_adheres_to_query_budget(): void
-    {
-        Inquiry::factory()->count(15)->create();
-
-        $queryCount = 0;
-        DB::listen(function () use (&$queryCount) {
-            $queryCount++;
-        });
-
-        $response = $this->actingAs($this->admin)->get('/admin/inquiries');
-        $response->assertStatus(200);
-
-        // Query count for listing and status counts should not exceed 5 queries
-        $this->assertLessThanOrEqual(
-            5,
-            $queryCount,
-            "Inquiries index query budget exceeded: executed {$queryCount} queries (budget: 5)."
         );
     }
 

@@ -42,10 +42,11 @@ class ProjectController extends Controller
         // Full-text search across project title and location
         $rawSearch = $request->query('search');
         if (is_string($rawSearch) && trim($rawSearch) !== '') {
-            $search = trim($rawSearch);
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('location', 'like', "%{$search}%");
+            $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($rawSearch));
+            $likePattern = "%{$escapedSearch}%";
+            $query->where(function ($q) use ($likePattern) {
+                $q->whereRaw("title LIKE ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("location LIKE ? ESCAPE '!'", [$likePattern]);
             });
         }
 
@@ -76,16 +77,50 @@ class ProjectController extends Controller
     }
 
     /**
+     * Generate a guaranteed non-empty unique fallback slug when Str::slug returns empty.
+     */
+    private function generateFallbackSlug(?int $ignoreProjectId = null): string
+    {
+        do {
+            $candidate = 'project-' . Str::lower(Str::random(8));
+        } while (
+            Project::where('slug', $candidate)
+                ->when($ignoreProjectId !== null, fn ($q) => $q->where('id', '!=', $ignoreProjectId))
+                ->exists()
+        );
+
+        return $candidate;
+    }
+
+    /**
+     * Resolve slug input from raw slug or title, falling back safely for non-ASCII/emoji strings.
+     */
+    private function resolveSlugInput(mixed $rawSlug, mixed $title, ?int $ignoreProjectId = null): ?string
+    {
+        $trimmedRawSlug = is_string($rawSlug) ? trim($rawSlug) : '';
+        if ($trimmedRawSlug !== '') {
+            $slugified = Str::slug($trimmedRawSlug);
+            return $slugified !== '' ? $slugified : $this->generateFallbackSlug($ignoreProjectId);
+        }
+
+        $trimmedTitle = is_string($title) ? trim($title) : '';
+        if ($trimmedTitle !== '') {
+            $slugified = Str::slug($trimmedTitle);
+            return $slugified !== '' ? $slugified : $this->generateFallbackSlug($ignoreProjectId);
+        }
+
+        return null;
+    }
+
+    /**
      * Store a newly created project in storage.
      */
     public function store(Request $request): RedirectResponse
     {
         // Auto-generate slug from title if slug is empty or omitted
-        $rawSlug = $request->input('slug');
-        if (empty(trim((string) $rawSlug)) && $request->filled('title')) {
-            $request->merge(['slug' => Str::slug($request->input('title'))]);
-        } elseif (!empty(trim((string) $rawSlug))) {
-            $request->merge(['slug' => Str::slug($rawSlug)]);
+        $resolvedSlug = $this->resolveSlugInput($request->input('slug'), $request->input('title'));
+        if ($resolvedSlug !== null) {
+            $request->merge(['slug' => $resolvedSlug]);
         }
 
         $validated = $request->validate([
@@ -101,7 +136,7 @@ class ProjectController extends Controller
             'cover_image' => ['nullable', 'image', 'max:10240'],
             'masterplan_image' => ['nullable', 'image', 'max:10240'],
             'is_featured' => ['nullable'],
-            'published_at' => ['nullable'],
+            'published_at' => ['nullable', 'date'],
         ], [
             'title.required' => 'Judul proyek wajib diisi.',
             'description.required' => 'Deskripsi proyek wajib diisi.',
@@ -111,6 +146,7 @@ class ProjectController extends Controller
             'slug.unique' => 'Slug proyek sudah digunakan. Silakan gunakan slug lain.',
             'cover_image.image' => 'File gambar sampul harus berupa berkas gambar yang valid.',
             'masterplan_image.image' => 'File gambar masterplan harus berupa berkas gambar yang valid.',
+            'published_at.date' => 'Format tanggal publikasi tidak valid.',
         ]);
 
         // Upload cover_image to public disk (projects/ directory)
@@ -127,9 +163,10 @@ class ProjectController extends Controller
             $validated['masterplan_image'] = null;
         }
 
-        // Ensure slug exists if not in validated array
+        // Ensure slug exists and is never empty string
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['title']);
+            $slugifiedTitle = Str::slug($validated['title']);
+            $validated['slug'] = $slugifiedTitle !== '' ? $slugifiedTitle : $this->generateFallbackSlug();
         }
 
         // Ensure default category if omitted
@@ -140,7 +177,7 @@ class ProjectController extends Controller
         // Handle booleans and timestamps
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['published_at'] = $request->filled('published_at')
-            ? Carbon::parse($request->input('published_at'))
+            ? Carbon::parse($request->input('published_at'))->setTimezone(config('app.timezone'))
             : null;
 
         Project::create($validated);
@@ -177,11 +214,9 @@ class ProjectController extends Controller
     public function update(Request $request, Project $project): RedirectResponse
     {
         // Auto-generate slug from title if empty
-        $rawSlug = $request->input('slug');
-        if (empty(trim((string) $rawSlug)) && $request->filled('title')) {
-            $request->merge(['slug' => Str::slug($request->input('title'))]);
-        } elseif (!empty(trim((string) $rawSlug))) {
-            $request->merge(['slug' => Str::slug($rawSlug)]);
+        $resolvedSlug = $this->resolveSlugInput($request->input('slug'), $request->input('title'), $project->id);
+        if ($resolvedSlug !== null) {
+            $request->merge(['slug' => $resolvedSlug]);
         }
 
         $validated = $request->validate([
@@ -197,7 +232,7 @@ class ProjectController extends Controller
             'cover_image' => ['nullable', 'image', 'max:10240'],
             'masterplan_image' => ['nullable', 'image', 'max:10240'],
             'is_featured' => ['nullable'],
-            'published_at' => ['nullable'],
+            'published_at' => ['nullable', 'date'],
         ], [
             'title.required' => 'Judul proyek wajib diisi.',
             'description.required' => 'Deskripsi proyek wajib diisi.',
@@ -207,6 +242,7 @@ class ProjectController extends Controller
             'slug.unique' => 'Slug proyek sudah digunakan oleh proyek lain.',
             'cover_image.image' => 'File gambar sampul harus berupa berkas gambar yang valid.',
             'masterplan_image.image' => 'File gambar masterplan harus berupa berkas gambar yang valid.',
+            'published_at.date' => 'Format tanggal publikasi tidak valid.',
         ]);
 
         // Retain existing cover_image if no new file is uploaded
@@ -229,9 +265,10 @@ class ProjectController extends Controller
             unset($validated['masterplan_image']);
         }
 
-        // Ensure slug if present or update
-        if (isset($validated['slug']) && empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['title']);
+        // Ensure slug is never empty string
+        if (array_key_exists('slug', $validated) && empty($validated['slug'])) {
+            $slugifiedTitle = Str::slug($validated['title']);
+            $validated['slug'] = $slugifiedTitle !== '' ? $slugifiedTitle : $this->generateFallbackSlug($project->id);
         }
 
         // Ensure default or retained category if omitted or empty
@@ -245,7 +282,7 @@ class ProjectController extends Controller
         }
         if ($request->has('published_at')) {
             $validated['published_at'] = $request->filled('published_at')
-                ? Carbon::parse($request->input('published_at'))
+                ? Carbon::parse($request->input('published_at'))->setTimezone(config('app.timezone'))
                 : null;
         }
 

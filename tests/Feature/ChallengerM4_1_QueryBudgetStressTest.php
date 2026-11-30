@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\User;
@@ -247,12 +246,12 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
 
     /**
      * Empirical Stress Test: /admin dashboard executes bounded queries (single-query
-     * aggregates for projects and inquiries, capped take(5) queries for recent items).
-     * Query count remains strictly bounded regardless of 70+ projects and 80+ inquiries.
+     * aggregate for projects and capped take(5) query for recent items).
+     * Query count remains strictly bounded regardless of 65+ projects.
      */
     public function test_admin_dashboard_bounded_query_budget_with_high_data_volume(): void
     {
-        // 1. Measure baseline with minimal records (2 projects, 2 inquiries) with explicit attributes
+        // 1. Measure baseline with minimal records (2 projects) with explicit attributes
         Project::factory()->create([
             'is_featured' => false,
             'published_at' => null,
@@ -261,8 +260,6 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
             'is_featured' => false,
             'published_at' => null,
         ]);
-        Inquiry::factory()->create(['status' => 'contacted']);
-        Inquiry::factory()->create(['status' => 'archived']);
 
         DB::flushQueryLog();
         DB::enableQueryLog();
@@ -296,21 +293,8 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
             'published_at' => null,
         ]);
 
-        // Seed 75 inquiries with diverse statuses:
-        // - 25 'new' / 'baru'
-        // - 25 'contacted' / 'dihubungi'
-        // - 25 'archived' / 'diarsipkan'
-        Inquiry::factory()->count(15)->create(['status' => 'new']);
-        Inquiry::factory()->count(10)->create(['status' => 'baru']);
-        Inquiry::factory()->count(15)->create(['status' => 'contacted']);
-        Inquiry::factory()->count(10)->create(['status' => 'dihubungi']);
-        Inquiry::factory()->count(15)->create(['status' => 'archived']);
-        Inquiry::factory()->count(10)->create(['status' => 'diarsipkan']);
-
         $totalProjects = Project::count();
-        $totalInquiries = Inquiry::count();
         $this->assertEquals(67, $totalProjects);
-        $this->assertEquals(77, $totalInquiries);
 
         // 3. Measure dashboard queries under heavy volume
         DB::flushQueryLog();
@@ -334,128 +318,17 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
             )
         );
 
-        // Assert that recent lists are strictly capped at 5 items
-        $responseScaled->assertInertia(function (Assert $page) use ($totalProjects, $totalInquiries) {
+        // Assert that recent lists are strictly capped at 5 items and inquiry props are absent
+        $responseScaled->assertInertia(function (Assert $page) use ($totalProjects) {
             $page->component('Admin/Dashboard/Index')
                 ->where('metrics.total_projects', $totalProjects)
                 ->where('metrics.featured_projects', 35) // 20 + 15
                 ->where('metrics.published_projects', 35) // 20 + 15
-                ->where('metrics.total_inquiries', $totalInquiries)
-                ->where('metrics.new_inquiries', 25) // 15 'new' + 10 'baru'
+                ->missing('metrics.total_inquiries')
+                ->missing('metrics.new_inquiries')
                 ->has('recent_projects', 5)
-                ->has('recent_inquiries', 5);
+                ->missing('recent_inquiries');
         });
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Empirical Stress Suite 4: /admin/inquiries Query Budget & Scaling
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Empirical Stress Test: /admin/inquiries query count remains strictly constant
-     * O(1) regardless of 100+ records and status aggregations.
-     */
-    public function test_admin_inquiries_index_query_budget_strictly_constant_under_volume(): void
-    {
-        // 1. Baseline with 3 inquiries
-        Inquiry::factory()->create(['status' => 'baru']);
-        Inquiry::factory()->create(['status' => 'dihubungi']);
-        Inquiry::factory()->create(['status' => 'diarsipkan']);
-
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-
-        $responseBase = $this->actingAs($this->admin)->get('/admin/inquiries');
-        $responseBase->assertStatus(200);
-
-        $baseCount = count(DB::getQueryLog());
-        DB::disableQueryLog();
-
-        // 2. Scale up: Seed 100 more inquiries (total 103)
-        Inquiry::factory()->count(30)->create(['status' => 'new']);
-        Inquiry::factory()->count(10)->create(['status' => 'baru']);
-        Inquiry::factory()->count(30)->create(['status' => 'contacted']);
-        Inquiry::factory()->count(10)->create(['status' => 'dihubungi']);
-        Inquiry::factory()->count(10)->create(['status' => 'archived']);
-        Inquiry::factory()->count(10)->create(['status' => 'diarsipkan']);
-
-        $this->assertEquals(103, Inquiry::count());
-
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-
-        $responseScaled = $this->actingAs($this->admin)->get('/admin/inquiries');
-        $responseScaled->assertStatus(200);
-
-        $scaledQueries = DB::getQueryLog();
-        $scaledCount = count($scaledQueries);
-        DB::disableQueryLog();
-
-        // Query count for 103 inquiries must be strictly equal to baseline (O(1))
-        $this->assertEquals(
-            $baseCount,
-            $scaledCount,
-            sprintf(
-                "Inquiries index query scaling regression! Baseline: %d queries, 103 records: %d queries.\nQueries: %s",
-                $baseCount,
-                $scaledCount,
-                json_encode(array_column($scaledQueries, 'query'), JSON_PRETTY_PRINT)
-            )
-        );
-
-        $this->assertLessThanOrEqual(
-            4,
-            $scaledCount,
-            "Total queries on /admin/inquiries ({$scaledCount}) exceeded strict ceiling of 4."
-        );
-
-        // Verify status counts match exact ground truth
-        $responseScaled->assertInertia(function (Assert $page) {
-            $page->component('Admin/Inquiries/Index')
-                ->where('inquiries.total', 103)
-                ->where('inquiries.per_page', 15)
-                ->has('inquiries.data', 15)
-                ->where('status_counts.all', 103)
-                ->where('status_counts.baru', 41) // 1 base + 30 new + 10 baru
-                ->where('status_counts.dihubungi', 41) // 1 base + 30 contacted + 10 dihubungi
-                ->where('status_counts.diarsipkan', 21); // 1 base + 10 archived + 10 diarsipkan
-        });
-    }
-
-    /**
-     * Empirical Stress Test: Filtered inquiries endpoints execute bounded queries under volume.
-     */
-    public function test_admin_inquiries_status_filter_and_search_query_budget(): void
-    {
-        Inquiry::factory()->count(40)->create(['status' => 'baru', 'name' => 'Klien Taman Surya']);
-        Inquiry::factory()->count(40)->create(['status' => 'dihubungi', 'name' => 'Klien Villa Bukit']);
-        Inquiry::factory()->count(20)->create(['status' => 'diarsipkan', 'name' => 'Klien Urban Oasis']);
-
-        $filterScenarios = [
-            '/admin/inquiries?status=baru',
-            '/admin/inquiries?status=dihubungi',
-            '/admin/inquiries?status=diarsipkan',
-            '/admin/inquiries?search=Surya',
-        ];
-
-        foreach ($filterScenarios as $url) {
-            DB::flushQueryLog();
-            DB::enableQueryLog();
-
-            $response = $this->actingAs($this->admin)->get($url);
-            $response->assertStatus(200);
-
-            $queryCount = count(DB::getQueryLog());
-            DB::disableQueryLog();
-
-            $this->assertLessThanOrEqual(
-                4,
-                $queryCount,
-                "URL {$url} executed {$queryCount} queries (budget: <= 4)."
-            );
-        }
     }
 
     /*
@@ -624,27 +497,11 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
                 ->where('metrics.total_projects', 0)
                 ->where('metrics.featured_projects', 0)
                 ->where('metrics.published_projects', 0)
-                ->where('metrics.total_inquiries', 0)
-                ->where('metrics.new_inquiries', 0)
+                ->missing('metrics.total_inquiries')
+                ->missing('metrics.new_inquiries')
                 ->has('recent_projects', 0)
-                ->has('recent_inquiries', 0);
+                ->missing('recent_inquiries');
         });
-
-        // 3. Inquiries index with 0 inquiries
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-
-        $responseInquiries = $this->actingAs($this->admin)->get('/admin/inquiries');
-        $responseInquiries->assertStatus(200);
-
-        $inquiriesZeroQueries = count(DB::getQueryLog());
-        DB::disableQueryLog();
-
-        $this->assertLessThanOrEqual(
-            3,
-            $inquiriesZeroQueries,
-            "Zero state /admin/inquiries exceeded 3 queries."
-        );
     }
 
     /**
@@ -683,7 +540,6 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
     public function test_adversarial_search_parameters_maintain_bounded_queries(): void
     {
         Project::factory()->count(10)->create();
-        Inquiry::factory()->count(10)->create();
 
         $adversarialProjectSearches = [
             "/admin/projects?search=" . urlencode("' OR '1'='1' -- "),
@@ -693,29 +549,6 @@ class ChallengerM4_1_QueryBudgetStressTest extends TestCase
         ];
 
         foreach ($adversarialProjectSearches as $url) {
-            DB::flushQueryLog();
-            DB::enableQueryLog();
-
-            $response = $this->actingAs($this->admin)->get($url);
-            $response->assertStatus(200);
-
-            $queryCount = count(DB::getQueryLog());
-            DB::disableQueryLog();
-
-            $this->assertLessThanOrEqual(
-                4,
-                $queryCount,
-                "Adversarial request {$url} executed {$queryCount} queries (budget <= 4)."
-            );
-        }
-
-        $adversarialInquirySearches = [
-            "/admin/inquiries?search=" . urlencode("'; DROP TABLE inquiries; --"),
-            "/admin/inquiries?search=" . urlencode(str_repeat('B', 500)),
-            "/admin/inquiries?status=unknown_status_slug",
-        ];
-
-        foreach ($adversarialInquirySearches as $url) {
             DB::flushQueryLog();
             DB::enableQueryLog();
 

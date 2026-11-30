@@ -26,13 +26,14 @@ class ProjectController extends Controller
         // Search by keyword, title, location, client, or description
         $rawSearch = $request->input('search');
         if (is_string($rawSearch) && trim($rawSearch) !== '') {
-            $search = trim($rawSearch);
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('location', 'like', "%{$search}%")
-                  ->orWhere('excerpt', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('client', 'like', "%{$search}%");
+            $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($rawSearch));
+            $likePattern = "%{$escapedSearch}%";
+            $query->where(function ($q) use ($likePattern) {
+                $q->whereRaw("title LIKE ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("location LIKE ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("excerpt LIKE ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("description LIKE ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("client LIKE ? ESCAPE '!'", [$likePattern]);
             });
         }
 
@@ -89,7 +90,7 @@ class ProjectController extends Controller
      */
     public function show(string $slug): Response
     {
-        $project = Project::where('slug', $slug)->firstOrFail();
+        $project = Project::published()->where('slug', $slug)->firstOrFail();
         $images = $project->images()->orderBy('sort_order', 'asc')->get();
 
         // 2–3 related projects

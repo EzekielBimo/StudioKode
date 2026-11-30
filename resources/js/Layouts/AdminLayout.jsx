@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import {
     LayoutDashboard,
     Layers,
-    Mail,
     ExternalLink,
     LogOut,
     Menu,
@@ -15,11 +14,29 @@ import {
 import { id } from '../lib/id';
 
 export default function AdminLayout({ title, children }) {
-    const { auth, flash, url } = usePage().props;
+    const { props, url } = usePage();
+    const { auth, flash } = props;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [dismissFlash, setDismissFlash] = useState(false);
 
-    const currentUrl = url || (typeof window !== 'undefined' ? window.location.pathname : '');
+    useEffect(() => {
+        setDismissFlash(false);
+    }, [flash]);
+
+    const currentUrl = (url || (typeof window !== 'undefined' ? window.location.pathname : ''))
+        .split('?')[0]
+        .split('#')[0];
+
+    useEffect(() => {
+        if (!mobileOpen) return undefined;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setMobileOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [mobileOpen]);
 
     const navItems = [
         {
@@ -33,12 +50,6 @@ export default function AdminLayout({ title, children }) {
             href: '/admin/projects',
             icon: Layers,
             active: currentUrl.startsWith('/admin/projects'),
-        },
-        {
-            name: id.nav.inquiries,
-            href: '/admin/inquiries',
-            icon: Mail,
-            active: currentUrl.startsWith('/admin/inquiries'),
         },
         {
             name: id.nav.profile,
@@ -56,22 +67,26 @@ export default function AdminLayout({ title, children }) {
     };
 
     return (
-        <div className="min-h-screen bg-[#0B0E0C] text-[#F5F2EB] font-sans flex flex-col md:flex-row selection:bg-[#1C2A21] selection:text-[#F9F8F6]">
-            <Head title={title ? `${title} — ${id.brand.admin_panel}` : id.brand.admin_panel} />
+        <div className="min-h-screen bg-[#0D0D0D] text-[#EAFFD0] font-sans flex flex-col md:flex-row selection:bg-[#224F10] selection:text-[#EAFFD0]">
+            <Head title={title ? `${title} | ${id.brand.admin_panel}` : id.brand.admin_panel} />
 
             {/* Mobile Top Bar */}
-            <div className="md:hidden bg-[#0E1310]/95 backdrop-blur-md text-[#F5F2EB] border-b border-white/10 shadow-[inset_0_-1px_0_rgba(255,255,255,0.05)] px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-                <Link href="/admin" className="flex items-center space-x-2">
-                    <span className="font-serif text-xl tracking-tight text-[#F5F2EB]">{id.brand.name}</span>
-                    <span className="text-[9px] uppercase tracking-widest text-[#E6E2DD]/70 bg-white/10 px-1.5 py-0.5 rounded border border-white/10">
+            <div className="md:hidden bg-[#0D0D0D] text-[#EAFFD0] border-b border-[#EAFFD0]/15 rounded-b-2xl px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+                <Link
+                    href="/admin"
+                    className="flex items-center space-x-2 min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                >
+                    <span className="font-serif text-xl tracking-tight text-[#EAFFD0]">{id.brand.name}</span>
+                    <span className="text-[9px] uppercase tracking-widest text-[#B0E454] bg-[#224F10]/20 px-2.5 py-0.5 rounded-full border border-[#B0E454]/40">
                         Admin
                     </span>
                 </Link>
                 <button
                     type="button"
                     onClick={() => setMobileOpen(!mobileOpen)}
-                    className="p-1.5 rounded text-[#E6E2DD] hover:text-white hover:bg-white/10 focus:outline-none"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#EAFFD0]/75 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                     aria-label="Toggle Navigation"
+                    aria-expanded={mobileOpen}
                 >
                     {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
@@ -79,25 +94,32 @@ export default function AdminLayout({ title, children }) {
 
             {/* Mobile Slide-Over Drawer */}
             {mobileOpen && (
-                <div className="md:hidden fixed inset-0 z-50 flex">
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={id.brand.admin_panel}
+                    className="md:hidden fixed inset-0 z-50 flex"
+                >
                     <div
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                        className="fixed inset-0 bg-[#0D0D0D]/80"
                         onClick={() => setMobileOpen(false)}
                     />
-                    <div className="relative flex-1 flex flex-col max-w-xs w-full bg-[#0E1310] backdrop-blur-xl text-[#F5F2EB] p-6 justify-between border-r border-white/10 shadow-[inset_-1px_0_0_rgba(255,255,255,0.05),0_0_30px_rgba(0,0,0,0.5)]">
+                    <div className="relative flex-1 flex flex-col max-w-xs w-full bg-[#0D0D0D] text-[#EAFFD0] p-6 justify-between border-r border-[#EAFFD0]/15 rounded-r-3xl">
                         <div>
-                            <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/10">
+                            <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#EAFFD0]/15">
                                 <div>
-                                    <span className="font-serif text-2xl tracking-tight text-[#F5F2EB]">
+                                    <span className="font-serif text-2xl tracking-tight text-[#EAFFD0]">
                                         {id.brand.name}
                                     </span>
-                                    <p className="text-[9px] uppercase tracking-[0.2em] text-[#E6E2DD]/60">
+                                    <p className="text-[9px] uppercase tracking-[0.2em] text-[#B0E454]">
                                         {id.brand.admin_panel}
                                     </p>
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => setMobileOpen(false)}
-                                    className="p-1 text-[#E6E2DD]/70 hover:text-white"
+                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                    aria-label="Close navigation drawer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -111,10 +133,10 @@ export default function AdminLayout({ title, children }) {
                                             key={item.href}
                                             href={item.href}
                                             onClick={() => setMobileOpen(false)}
-                                            className={`flex items-center px-3.5 py-2.5 rounded text-sm font-medium transition-colors ${
+                                            className={`flex items-center px-4 py-2.5 min-h-[44px] rounded-full text-sm font-medium transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
                                                 item.active
-                                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm'
-                                                    : 'text-[#E6E2DD]/80 hover:bg-white/5 hover:text-white'
+                                                    ? 'bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40'
+                                                    : 'text-[#EAFFD0]/70 hover:bg-[#224F10]/20 hover:text-[#EAFFD0] border border-transparent'
                                             }`}
                                         >
                                             <Icon className="w-4 h-4 mr-3 opacity-80" />
@@ -127,7 +149,7 @@ export default function AdminLayout({ title, children }) {
                                     href="/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center px-3.5 py-2.5 rounded text-sm font-medium text-[#E6E2DD]/80 hover:bg-white/5 hover:text-white transition-colors"
+                                    className="flex items-center px-4 py-2.5 min-h-[44px] rounded-full text-sm font-medium text-[#EAFFD0]/70 hover:bg-[#224F10]/20 hover:text-[#EAFFD0] border border-transparent transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 >
                                     <ExternalLink className="w-4 h-4 mr-3 opacity-80" />
                                     {id.nav.view_site}
@@ -136,20 +158,20 @@ export default function AdminLayout({ title, children }) {
                         </div>
 
                         {/* Mobile User Profile & Logout */}
-                        <div className="pt-6 border-t border-white/10">
+                        <div className="pt-6 border-t border-[#EAFFD0]/15">
                             <Link
                                 href="/admin/profile"
                                 onClick={() => setMobileOpen(false)}
-                                className="flex items-center mb-4 p-1.5 -mx-1.5 rounded-lg hover:bg-white/5 transition-colors group"
+                                className="flex items-center mb-4 p-2 -mx-1.5 min-h-[44px] rounded-2xl hover:bg-[#224F10]/20 transition-all duration-300 ease-out group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
-                                <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center mr-3 font-medium text-xs group-hover:border-emerald-400">
+                                <div className="w-8 h-8 rounded-full bg-[#224F10]/20 text-[#B0E454] border border-[#B0E454]/40 flex items-center justify-center mr-3 font-medium text-xs group-hover:border-[#B0E454] transition-colors duration-300 ease-out">
                                     {auth?.user?.name ? auth.user.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                                 </div>
                                 <div className="overflow-hidden">
-                                    <p className="text-sm font-medium text-[#F5F2EB] truncate group-hover:text-emerald-300 transition-colors">
+                                    <p className="text-sm font-medium text-[#EAFFD0] truncate group-hover:text-[#B0E454] transition-colors duration-300 ease-out">
                                         {auth?.user?.name || 'Administrator'}
                                     </p>
-                                    <p className="text-xs text-[#E6E2DD]/60 truncate">
+                                    <p className="text-xs text-[#EAFFD0]/65 truncate">
                                         {auth?.user?.email || 'admin@studiokode.com'}
                                     </p>
                                 </div>
@@ -157,7 +179,7 @@ export default function AdminLayout({ title, children }) {
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="w-full flex items-center justify-center px-3 py-2 rounded border border-white/15 text-xs uppercase tracking-wider font-medium text-[#F5F2EB] hover:bg-rose-950/40 hover:border-rose-500/40 hover:text-rose-200 transition-colors"
+                                className="w-full flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-full border border-[#EAFFD0]/15 text-xs uppercase tracking-wider font-medium text-[#EAFFD0] hover:bg-[#224F10]/20 hover:border-[#B0E454]/40 hover:text-[#B0E454] transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 <LogOut className="w-3.5 h-3.5 mr-2" />
                                 {id.auth.logout_button}
@@ -168,15 +190,18 @@ export default function AdminLayout({ title, children }) {
             )}
 
             {/* Desktop Sidebar */}
-            <aside className="hidden md:flex flex-col w-64 bg-[#0E1310]/95 backdrop-blur-md text-[#F5F2EB] border-r border-white/10 shrink-0 sticky top-0 h-screen justify-between p-6 z-30 shadow-[inset_-1px_0_0_rgba(255,255,255,0.05)]">
+            <aside className="hidden md:flex flex-col w-64 bg-[#0D0D0D] text-[#EAFFD0] border-r border-[#EAFFD0]/15 shrink-0 sticky top-0 h-screen justify-between p-6 z-30 rounded-r-3xl">
                 <div>
                     {/* Brand header */}
-                    <div className="mb-8 pb-5 border-b border-white/10">
-                        <Link href="/admin" className="block group">
-                            <span className="font-serif text-2xl tracking-tight text-[#F5F2EB] group-hover:text-emerald-300 transition-colors block">
+                    <div className="mb-8 pb-5 border-b border-[#EAFFD0]/15">
+                        <Link
+                            href="/admin"
+                            className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                        >
+                            <span className="font-serif text-2xl tracking-tight text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out block">
                                 {id.brand.name}
                             </span>
-                            <span className="text-[9px] uppercase tracking-[0.25em] text-[#E6E2DD]/60 font-medium block mt-1">
+                            <span className="text-[9px] uppercase tracking-[0.25em] text-[#B0E454] font-medium block mt-1">
                                 {id.brand.admin_panel}
                             </span>
                         </Link>
@@ -190,10 +215,10 @@ export default function AdminLayout({ title, children }) {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`flex items-center px-3.5 py-2.5 rounded text-xs uppercase tracking-wider font-medium transition-colors ${
+                                    className={`flex items-center px-4 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-wider font-medium transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
                                         item.active
-                                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
-                                            : 'text-[#E6E2DD]/70 hover:bg-white/5 hover:text-white'
+                                            ? 'bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40'
+                                            : 'text-[#EAFFD0]/70 hover:bg-[#224F10]/20 hover:text-[#EAFFD0] border border-transparent'
                                     }`}
                                 >
                                     <Icon className="w-4 h-4 mr-3 opacity-80" />
@@ -202,12 +227,12 @@ export default function AdminLayout({ title, children }) {
                             );
                         })}
 
-                        <div className="pt-4 mt-4 border-t border-white/10">
+                        <div className="pt-4 mt-4 border-t border-[#EAFFD0]/15">
                             <a
                                 href="/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center px-3.5 py-2.5 rounded text-xs uppercase tracking-wider font-medium text-[#E6E2DD]/60 hover:bg-white/5 hover:text-white transition-colors"
+                                className="flex items-center px-4 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-wider font-medium text-[#EAFFD0]/70 hover:bg-[#224F10]/20 hover:text-[#EAFFD0] border border-transparent transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 <ExternalLink className="w-4 h-4 mr-3 opacity-80" />
                                 {id.nav.view_site}
@@ -217,20 +242,20 @@ export default function AdminLayout({ title, children }) {
                 </div>
 
                 {/* User Profile & Logout Box */}
-                <div className="pt-6 border-t border-white/10">
+                <div className="pt-6 border-t border-[#EAFFD0]/15">
                     <Link
                         href="/admin/profile"
-                        className="flex items-center mb-4 p-1.5 -mx-1.5 rounded-lg hover:bg-white/5 transition-colors group"
+                        className="flex items-center mb-4 p-2 -mx-1.5 min-h-[44px] rounded-2xl hover:bg-[#224F10]/20 transition-all duration-300 ease-out group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                         title={id.nav.profile || 'Profil Admin'}
                     >
-                        <div className="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center mr-3 font-medium text-xs shrink-0 group-hover:border-emerald-400">
+                        <div className="w-9 h-9 rounded-full bg-[#224F10]/20 text-[#B0E454] border border-[#B0E454]/40 flex items-center justify-center mr-3 font-medium text-xs shrink-0 group-hover:border-[#B0E454] transition-colors duration-300 ease-out">
                             {auth?.user?.name ? auth.user.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                         </div>
                         <div className="overflow-hidden">
-                            <p className="text-xs font-semibold text-[#F5F2EB] truncate group-hover:text-emerald-300 transition-colors">
+                            <p className="text-xs font-semibold text-[#EAFFD0] truncate group-hover:text-[#B0E454] transition-colors duration-300 ease-out">
                                 {auth?.user?.name || 'Administrator'}
                             </p>
-                            <p className="text-[11px] text-[#E6E2DD]/60 truncate">
+                            <p className="text-[11px] text-[#EAFFD0]/65 truncate">
                                 {auth?.user?.email || 'admin@studiokode.com'}
                             </p>
                         </div>
@@ -238,7 +263,7 @@ export default function AdminLayout({ title, children }) {
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center justify-center px-3 py-2 rounded border border-white/15 text-xs uppercase tracking-wider font-medium text-[#F5F2EB] hover:bg-rose-950/40 hover:border-rose-500/40 hover:text-rose-200 transition-colors"
+                        className="w-full flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-full border border-[#EAFFD0]/15 text-xs uppercase tracking-wider font-medium text-[#EAFFD0] hover:bg-[#224F10]/20 hover:border-[#B0E454]/40 hover:text-[#B0E454] transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                     >
                         <LogOut className="w-3.5 h-3.5 mr-2" />
                         {id.auth.logout_button}
@@ -247,18 +272,22 @@ export default function AdminLayout({ title, children }) {
             </aside>
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-[#0B0E0C]">
+            <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-[#0D0D0D]">
                 {/* Global Flash Alerts */}
                 {!dismissFlash && flash?.success && (
-                    <div className="bg-[#142018]/90 border-b border-emerald-500/30 text-emerald-200 px-6 py-3.5 flex items-center justify-between backdrop-blur-md shadow-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <div
+                        role="status"
+                        className="mx-4 sm:mx-6 lg:mx-8 mt-4 bg-[#224F10]/20 border border-[#B0E454]/40 text-[#EAFFD0] rounded-2xl px-6 py-3.5 flex items-center justify-between"
+                    >
                         <div className="flex items-center space-x-2.5">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-[#B0E454] shrink-0" />
                             <span className="text-xs sm:text-sm font-medium">{flash.success}</span>
                         </div>
                         <button
                             type="button"
                             onClick={() => setDismissFlash(true)}
-                            className="text-[#E6E2DD]/70 hover:text-white p-1"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                            aria-label="Tutup pemberitahuan"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -266,15 +295,22 @@ export default function AdminLayout({ title, children }) {
                 )}
 
                 {!dismissFlash && flash?.error && (
-                    <div className="bg-rose-950/80 border-b border-rose-500/30 text-rose-200 px-6 py-3.5 flex items-center justify-between backdrop-blur-md shadow-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <div
+                        role="alert"
+                        className="mx-4 sm:mx-6 lg:mx-8 mt-4 bg-[#0D0D0D] border border-[#EAFFD0]/20 text-[#EAFFD0] rounded-2xl px-6 py-3.5 flex items-center justify-between"
+                    >
                         <div className="flex items-center space-x-2.5">
-                            <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
-                            <span className="text-xs sm:text-sm font-medium">{flash.error}</span>
+                            <AlertCircle className="w-4 h-4 text-[#B0E454] shrink-0" />
+                            <span className="text-xs sm:text-sm font-medium">
+                                <span className="font-semibold text-[#B0E454] mr-1.5">{id.flash.error}:</span>
+                                {flash.error}
+                            </span>
                         </div>
                         <button
                             type="button"
                             onClick={() => setDismissFlash(true)}
-                            className="text-rose-200/80 hover:text-white p-1"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                            aria-label="Tutup pemberitahuan"
                         >
                             <X className="w-4 h-4" />
                         </button>

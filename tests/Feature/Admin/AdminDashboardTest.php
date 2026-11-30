@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,10 +74,6 @@ class AdminDashboardTest extends TestCase
             'published_at' => null,
         ]);
 
-        // Seed 2 inquiries: 1 new, 1 contacted
-        Inquiry::factory()->create(['status' => 'new']);
-        Inquiry::factory()->create(['status' => 'contacted']);
-
         $response = $this->actingAs($this->admin)->get('/admin');
 
         $response->assertStatus(200);
@@ -88,34 +83,32 @@ class AdminDashboardTest extends TestCase
                     'total_projects',
                     'featured_projects',
                     'published_projects',
-                    'total_inquiries',
-                    'new_inquiries',
-                ])->etc();
-            });
+                ])
+                ->missing('total_inquiries')
+                ->missing('new_inquiries')
+                ->etc();
+            })->missing('recent_inquiries');
         });
     }
 
     /**
-     * Tier 1: Dashboard exposes recent projects and recent inquiries lists.
+     * Tier 1: Dashboard exposes recent projects list without recent inquiries.
      * Feature 11: Dashboard Recent Lists (R5)
      */
-    public function test_dashboard_displays_recent_projects_and_inquiries(): void
+    public function test_dashboard_displays_recent_projects(): void
     {
         Project::factory()->count(3)->create();
-        Inquiry::factory()->count(2)->create();
 
         $response = $this->actingAs($this->admin)->get('/admin');
 
         $response->assertStatus(200);
         $response->assertInertia(function (Assert $page) {
-            // Accommodate snake_case or camelCase prop naming
-            $hasProjects = $page->toArray()['props']['recent_projects'] ?? $page->toArray()['props']['recentProjects'] ?? null;
-            $hasInquiries = $page->toArray()['props']['recent_inquiries'] ?? $page->toArray()['props']['recentInquiries'] ?? null;
+            $props = $page->toArray()['props'];
+            $hasProjects = $props['recent_projects'] ?? $props['recentProjects'] ?? null;
 
             $this->assertNotNull($hasProjects, 'Expected recent projects in dashboard props');
-            $this->assertNotNull($hasInquiries, 'Expected recent inquiries in dashboard props');
             $this->assertCount(3, $hasProjects);
-            $this->assertCount(2, $hasInquiries);
+            $page->missing('recent_inquiries');
         });
     }
 
@@ -131,15 +124,17 @@ class AdminDashboardTest extends TestCase
      */
     public function test_dashboard_handles_zero_state_gracefully(): void
     {
-        // 0 projects and 0 inquiries in DB
+        // 0 projects in DB
         $response = $this->actingAs($this->admin)->get('/admin');
 
         $response->assertStatus(200);
         $response->assertInertia(function (Assert $page) {
             $metrics = $page->toArray()['props']['metrics'] ?? [];
-            $this->assertEquals(0, $metrics['total_projects'] ?? 0);
-            $this->assertEquals(0, $metrics['total_inquiries'] ?? 0);
-            $this->assertEquals(0, $metrics['new_inquiries'] ?? 0);
+            $this->assertSame(0, (int) ($metrics['total_projects'] ?? -1));
+            $this->assertSame(0, (int) ($metrics['featured_projects'] ?? -1));
+            $this->assertSame(0, (int) ($metrics['published_projects'] ?? -1));
+            $this->assertArrayNotHasKey('total_inquiries', $metrics);
+            $this->assertArrayNotHasKey('new_inquiries', $metrics);
         });
     }
 
@@ -155,11 +150,6 @@ class AdminDashboardTest extends TestCase
         Project::factory()->create(['is_featured' => false, 'published_at' => now()]);
         Project::factory()->create(['is_featured' => false, 'published_at' => null]);
 
-        // 5 inquiries: 3 new, 1 contacted, 1 archived
-        Inquiry::factory()->count(3)->create(['status' => 'new']);
-        Inquiry::factory()->create(['status' => 'contacted']);
-        Inquiry::factory()->create(['status' => 'archived']);
-
         $response = $this->actingAs($this->admin)->get('/admin');
 
         $response->assertStatus(200);
@@ -168,8 +158,8 @@ class AdminDashboardTest extends TestCase
             $this->assertSame(4, (int) $metrics['total_projects']);
             $this->assertSame(2, (int) $metrics['featured_projects']);
             $this->assertSame(3, (int) $metrics['published_projects']);
-            $this->assertSame(5, (int) $metrics['total_inquiries']);
-            $this->assertSame(3, (int) $metrics['new_inquiries']);
+            $this->assertArrayNotHasKey('total_inquiries', $metrics);
+            $this->assertArrayNotHasKey('new_inquiries', $metrics);
         });
     }
 
@@ -203,29 +193,6 @@ class AdminDashboardTest extends TestCase
         });
     }
 
-    /**
-     * Tier 3: Recent inquiries on dashboard are ordered newest first and capped.
-     * Feature 11: Dashboard Recent Lists (R5)
-     */
-    public function test_dashboard_recent_inquiries_ordered_by_latest_and_capped(): void
-    {
-        for ($i = 1; $i <= 8; $i++) {
-            Inquiry::factory()->create([
-                'name' => "Client {$i}",
-                'created_at' => now()->subHours(10 - $i),
-            ]);
-        }
-
-        $response = $this->actingAs($this->admin)->get('/admin');
-
-        $response->assertStatus(200);
-        $response->assertInertia(function (Assert $page) {
-            $inquiries = $page->toArray()['props']['recent_inquiries'] ?? $page->toArray()['props']['recentInquiries'];
-            $this->assertLessThanOrEqual(5, count($inquiries));
-            $this->assertEquals('Client 8', $inquiries[0]['name']);
-        });
-    }
-
     /*
     |--------------------------------------------------------------------------
     | Tier 4: Indonesian Localization & Architectural Theme Consistency
@@ -248,10 +215,8 @@ class AdminDashboardTest extends TestCase
         $requiredTerms = [
             'Dasbor',           // Dashboard
             'Proyek',           // Projects
-            'Pesan Konsultasi', // Inquiries
-            'Baru',             // New status
-            'Dihubungi',        // Contacted status
-            'Diarsipkan',       // Archived status
+            'Manajemen Proyek', // Projects management
+            'Kelola Profil',    // Profile management
             'Unggulan',         // Featured
             'Simpan',           // Save
             'Hapus',            // Delete

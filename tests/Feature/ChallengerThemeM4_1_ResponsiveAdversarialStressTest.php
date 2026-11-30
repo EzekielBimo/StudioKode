@@ -31,7 +31,6 @@ class ChallengerThemeM4_1_ResponsiveAdversarialStressTest extends TestCase
         $tableViews = [
             resource_path('js/Pages/Admin/Dashboard/Index.jsx'),
             resource_path('js/Pages/Admin/Projects/Index.jsx'),
-            resource_path('js/Pages/Admin/Inquiries/Index.jsx'),
         ];
 
         foreach ($tableViews as $filePath) {
@@ -113,8 +112,7 @@ class ChallengerThemeM4_1_ResponsiveAdversarialStressTest extends TestCase
             resource_path('js/Pages/Admin/Projects/Index.jsx'),
             resource_path('js/Pages/Admin/Projects/Create.jsx'),
             resource_path('js/Pages/Admin/Projects/Edit.jsx'),
-            resource_path('js/Pages/Admin/Inquiries/Index.jsx'),
-            resource_path('js/Pages/Admin/Inquiries/Show.jsx'),
+            resource_path('js/Pages/Admin/Profile/Edit.jsx'),
             resource_path('js/Components/Navigation/Footer.jsx'),
             resource_path('js/Components/Portfolio/ImageGallery.jsx'),
         ];
@@ -154,7 +152,7 @@ class ChallengerThemeM4_1_ResponsiveAdversarialStressTest extends TestCase
         $mobileMenu = File::get(resource_path('js/Components/Navigation/MobileMenu.jsx'));
         $this->assertStringContainsString('md:hidden', $mobileMenu);
         $this->assertStringContainsString('overflow-hidden', $mobileMenu);
-        $this->assertStringContainsString('bg-[#0E1310]/95', $mobileMenu);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $mobileMenu);
 
         // Admin Layout
         $adminLayout = File::get(resource_path('js/Layouts/AdminLayout.jsx'));

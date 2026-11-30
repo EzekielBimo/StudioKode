@@ -319,8 +319,7 @@ class ChallengerM4_2_AssetBuildStressTest extends TestCase
         $expectedPages = [
             'resources/js/Pages/Admin/Auth/Login.jsx',
             'resources/js/Pages/Admin/Dashboard/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Show.jsx',
+            'resources/js/Pages/Admin/Profile/Edit.jsx',
             'resources/js/Pages/Admin/Projects/Index.jsx',
             'resources/js/Pages/Admin/Projects/Create.jsx',
             'resources/js/Pages/Admin/Projects/Edit.jsx',

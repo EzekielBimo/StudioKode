@@ -1,5 +1,5 @@
 /**
- * StudioKode Administrative Suite — Indonesian Localization Dictionary (Bahasa Indonesia)
+ * StudioKode Administrative Suite - Indonesian Localization Dictionary (Bahasa Indonesia)
  * Single source of truth for admin labels, buttons, navigation, status badges, flash notices, and errors.
  */
 
@@ -38,7 +38,6 @@ export const id = {
     nav: {
         dashboard: 'Dasbor',
         projects: 'Manajemen Proyek',
-        inquiries: 'Pesan Konsultasi',
         profile: 'Kelola Profil',
         settings: 'Pengaturan',
         view_site: 'Lihat Website',
@@ -69,18 +68,14 @@ export const id = {
 
     // Status Badges (supports bilingual keys)
     status: {
-        baru: 'Baru',
-        new: 'Baru',
-        dihubungi: 'Dihubungi',
-        contacted: 'Dihubungi',
-        diarsipkan: 'Diarsipkan',
-        archived: 'Diarsipkan',
         unggulan: 'Unggulan',
         featured: 'Unggulan',
         standar: 'Standar',
         standard: 'Standar',
         terbit: 'Terbit',
         published: 'Terbit',
+        terjadwal: 'Terjadwal',
+        scheduled: 'Terjadwal',
         draf: 'Draf',
         draft: 'Draf',
     },
@@ -88,20 +83,15 @@ export const id = {
     // Dashboard Overview (Milestone 2)
     dashboard: {
         title: 'Dasbor Utama',
-        subtitle: 'Ringkasan performa portofolio dan pesan konsultasi klien StudioKode.',
+        subtitle: 'Ringkasan performa portofolio dan status proyek StudioKode.',
         metrics: {
             total_projects: 'Total Proyek',
             featured_projects: 'Proyek Unggulan',
             published_projects: 'Proyek Terbit',
-            new_inquiries: 'Pesan Masuk Baru',
-            total_inquiries: 'Total Pesan Konsultasi',
         },
         recent_projects: 'Proyek Terbaru',
-        recent_inquiries: 'Pesan Konsultasi Terbaru',
         view_all_projects: 'Lihat Semua Proyek',
-        view_all_inquiries: 'Lihat Semua Pesan Konsultasi',
         no_recent_projects: 'Belum ada proyek yang terdaftar.',
-        no_recent_inquiries: 'Belum ada pesan konsultasi yang masuk.',
         project_columns: {
             title: 'Judul Proyek',
             location: 'Lokasi',
@@ -109,55 +99,6 @@ export const id = {
             date: 'Tanggal',
             actions: 'Aksi',
         },
-        inquiry_columns: {
-            client: 'Nama Klien',
-            email: 'Email',
-            location: 'Lokasi Lahan',
-            status: 'Status',
-            date: 'Tanggal',
-            actions: 'Aksi',
-        },
-    },
-
-    // Consultation Inquiries Management (Milestone 2)
-    inquiries: {
-        title: 'Pesan Konsultasi',
-        subtitle: 'Kelola dan tindak lanjuti pesan konsultasi arsitektur lanskap dari klien.',
-        tabs: {
-            all: 'Semua',
-            baru: 'Baru',
-            dihubungi: 'Dihubungi',
-            diarsipkan: 'Diarsipkan',
-        },
-        search_placeholder: 'Cari berdasarkan nama klien, email, telepon, atau lokasi lahan...',
-        empty_filtered: 'Tidak ada pesan konsultasi yang sesuai dengan penyaringan atau pencarian.',
-        empty_state: 'Belum ada pesan konsultasi yang diterima.',
-        table: {
-            date: 'Tanggal',
-            client: 'Nama Klien',
-            email: 'Email',
-            phone: 'Telepon',
-            location: 'Lokasi Lahan',
-            area: 'Estimasi Luas',
-            budget: 'Rentang Anggaran',
-            status: 'Status',
-            actions: 'Aksi',
-        },
-        detail_title: 'Rincian Pesan Konsultasi',
-        detail_subtitle: 'Informasi lengkap pengajuan konsultasi arsitektur lanskap.',
-        client_info: 'Informasi Klien',
-        project_info: 'Rincian Lahan & Anggaran',
-        message_label: 'Isi Pesan Konsultasi',
-        status_update: 'Perbarui Status',
-        status_current: 'Status Saat Ini',
-        mark_new: 'Tandai Baru',
-        mark_contacted: 'Tandai Dihubungi',
-        mark_archived: 'Arsipkan Pesan',
-        delete_inquiry: 'Hapus Pesan',
-        delete_confirm: 'Apakah Anda yakin ingin menghapus pesan konsultasi ini? Tindakan ini tidak dapat dibatalkan.',
-        back_to_list: 'Kembali ke Daftar Pesan',
-        status_updated_flash: 'Status pesan konsultasi berhasil diperbarui.',
-        deleted_flash: 'Pesan konsultasi berhasil dihapus.',
     },
 
     // Projects Portfolio Management (Milestone 3)
@@ -179,6 +120,7 @@ export const id = {
         search_placeholder: 'Cari proyek berdasarkan judul atau lokasi...',
         filter_all_status: 'Semua Status Publikasi',
         filter_published: 'Terbit',
+        filter_scheduled: 'Terjadwal',
         filter_draft: 'Draf',
         filter_all_featured: 'Semua Status Unggulan',
         filter_featured: 'Hanya Unggulan',

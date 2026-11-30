@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\User;
@@ -22,7 +21,6 @@ class DatabaseSeeder extends Seeder
         Schema::disableForeignKeyConstraints();
         ProjectImage::query()->delete();
         Project::query()->delete();
-        Inquiry::query()->delete();
         Schema::enableForeignKeyConstraints();
 
         // Seed default administrator account idempotently
@@ -260,28 +258,5 @@ class DatabaseSeeder extends Seeder
                 ProjectImage::create($imageData);
             }
         }
-
-        // Seed initial consultation inquiries for administrative and verification testing
-        Inquiry::create([
-            'name' => 'Julian Finch',
-            'email' => 'julian.finch@vanguard-estate.ch',
-            'phone' => '+41 22 819 4022',
-            'site_location' => 'Geneva, Switzerland',
-            'estimated_area' => '750 m²',
-            'budget_range' => '$150,000 - $300,000',
-            'message' => 'We are seeking an organic landscape masterplan for our terraced lakeside residence in Cologny. We admire your stone sanctuary work and wish to integrate natural stone rills.',
-            'status' => 'new',
-        ]);
-
-        Inquiry::create([
-            'name' => 'Seraphina Vance',
-            'email' => 'seraphina@vance-atelier.com',
-            'phone' => '+1 (310) 849-2910',
-            'site_location' => 'Montecito, California',
-            'estimated_area' => '1,800 m²',
-            'budget_range' => '$350,000+',
-            'message' => 'Commissioning a comprehensive landscape overhaul for a mid-century coastal property. Looking for drought-hardy architectural specimens, rammed-earth interventions, and reflection water features.',
-            'status' => 'reviewed',
-        ]);
     }
 }

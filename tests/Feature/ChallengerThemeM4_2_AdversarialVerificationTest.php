@@ -69,45 +69,36 @@ class ChallengerThemeM4_2_AdversarialVerificationTest extends TestCase
 
     public function test_wcag_contrast_ratios_across_all_theme_pairings(): void
     {
-        $obsidianBase = $this->hexToRgb('#0B0E0C');
-        $obsidianSurface = $this->hexToRgb('#0E1310');
-        $obsidianElevated = $this->hexToRgb('#121814');
-        $obsidianFooter = $this->hexToRgb('#080B09');
-        $mossGlass065 = $this->alphaComposite([20, 32, 24], $obsidianBase, 0.65);
-        $mossGlass075 = $this->alphaComposite([20, 32, 24], $obsidianBase, 0.75);
-        $foliageButton = $this->hexToRgb('#1C2A21');
-        $foliageBadge = $this->hexToRgb('#152319');
-        $selectionBg = $this->hexToRgb('#1C3024');
+        $jetBlack = $this->hexToRgb('#0D0D0D');
+        $forestGreen = $this->hexToRgb('#224F10');
+        $softIvory = $this->hexToRgb('#EAFFD0');
+        $limeGreen = $this->hexToRgb('#B0E454');
+
+        $forestTint015 = $this->alphaComposite($forestGreen, $jetBlack, 0.15);
+        $forestTint020 = $this->alphaComposite($forestGreen, $jetBlack, 0.20);
+        $ivoryBody075 = $this->alphaComposite($softIvory, $jetBlack, 0.75);
+        $ivoryMuted065 = $this->alphaComposite($softIvory, $jetBlack, 0.65);
+        $ivoryOnForest075 = $this->alphaComposite($softIvory, $forestTint020, 0.75);
+        $ivoryOnForest065 = $this->alphaComposite($softIvory, $forestTint020, 0.65);
 
         $pairings = [
             // Primary text pairs (must meet WCAG AAA >= 7.0:1)
-            ['#F4F6F0', $obsidianBase, 7.0, 'Primary text on canvas'],
-            ['#F4F2ED', $obsidianSurface, 7.0, 'Primary text on card'],
-            ['#F4F2ED', $obsidianElevated, 7.0, 'Primary text on elevated surface'],
-            ['#F5F2EB', $obsidianBase, 7.0, 'Admin primary text on canvas'],
-            ['#F4F6F0', $obsidianFooter, 7.0, 'Footer primary text'],
+            ['#EAFFD0', $jetBlack, 7.0, 'Soft Ivory heading on Jet Black canvas'],
+            ['#EAFFD0', $forestTint015, 7.0, 'Soft Ivory text on subtle Forest surface'],
+            ['#EAFFD0', $forestTint020, 7.0, 'Soft Ivory text on Forest 20% card/badge'],
+            ['#EAFFD0', $forestGreen, 7.0, 'Primary button Soft Ivory text on Forest Green'],
+            ['#0D0D0D', $limeGreen, 7.0, 'Primary button hover Jet Black text on Lime Green'],
+            ['#B0E454', $jetBlack, 7.0, 'Lime Green accent/eyebrow on Jet Black canvas'],
 
-            // Secondary text pairs (must meet WCAG AA >= 4.5:1)
-            ['#C5C8C0', $obsidianBase, 4.5, 'Secondary sage on canvas'],
-            ['#C4C9C3', $obsidianElevated, 4.5, 'Secondary sage on input/elevated'],
-            ['#A7ACA0', $obsidianBase, 4.5, 'Secondary sage stone on canvas'],
-            ['#A7ACA0', $obsidianSurface, 4.5, 'Secondary sage stone on card'],
+            // Body / muted / placeholder text pairs (must meet WCAG AA >= 4.5:1)
+            [sprintf('#%02x%02x%02x', ...$ivoryBody075), $jetBlack, 4.5, 'Soft Ivory 75% body text on Jet Black'],
+            [sprintf('#%02x%02x%02x', ...$ivoryMuted065), $jetBlack, 4.5, 'Soft Ivory 65% placeholder text on Jet Black'],
+            [sprintf('#%02x%02x%02x', ...$ivoryOnForest075), $forestTint020, 4.5, 'Soft Ivory 75% text on Forest 20% surface'],
+            [sprintf('#%02x%02x%02x', ...$ivoryOnForest065), $forestTint020, 4.5, 'Soft Ivory 65% placeholder on Forest 20% input'],
 
-            // Button and badge pairs (must meet WCAG AA >= 4.5:1)
-            ['#F4F2ED', $foliageButton, 4.5, 'Primary button text'],
-            ['#F4F2ED', $mossGlass075, 4.5, 'Secondary button text'],
-            ['#88B896', $obsidianBase, 4.5, 'Outline button text'],
-            ['#C4C9C3', $mossGlass065, 4.5, 'Neutral badge text'],
-            ['#88B896', $foliageBadge, 4.5, 'Foliage badge text'],
-
-            // Navigation and links (must meet WCAG AA >= 4.5:1)
-            ['#34D399', $obsidianBase, 4.5, 'Active nav link on canvas'],
-            ['#C5C8C0', $obsidianBase, 4.5, 'Inactive nav link on canvas'],
-            ['#34D399', $obsidianSurface, 4.5, 'Mobile active link on drawer'],
-
-            // Selection styles (must meet WCAG AA >= 4.5:1)
-            ['#F4F6F0', $selectionBg, 4.5, 'Selection highlight text'],
-            ['#F9F8F6', $foliageButton, 4.5, 'Admin selection highlight text'],
+            // Accent & badge pairings (must meet WCAG AA >= 4.5:1)
+            ['#B0E454', $forestTint020, 4.5, 'Lime Green text on Forest 20% badge'],
+            ['#B0E454', $forestGreen, 4.5, 'Lime Green accent on solid Forest Green'],
         ];
 
         foreach ($pairings as [$fgHex, $bgRgb, $minRatio, $label]) {
@@ -195,12 +186,12 @@ class ChallengerThemeM4_2_AdversarialVerificationTest extends TestCase
         // 1. ProjectCard aspect-[16/10]
         $card = file_get_contents(resource_path('js/Components/Portfolio/ProjectCard.jsx'));
         $this->assertStringContainsString('aspect-[16/10]', $card);
-        $this->assertStringContainsString('bg-[#121814]', $card);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $card);
 
-        // 2. ProjectGalleryManager aspect-[4/3] & bg-[#E6E2DD]
+        // 2. ProjectGalleryManager aspect-[4/3] & bg-[#0D0D0D]
         $manager = file_get_contents(resource_path('js/Components/Admin/ProjectGalleryManager.jsx'));
         $this->assertStringContainsString('aspect-[4/3]', $manager);
-        $this->assertStringContainsString('bg-[#E6E2DD]', $manager);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $manager);
 
         // 3. ImageGallery aspect-[4/3]
         $gallery = file_get_contents(resource_path('js/Components/Portfolio/ImageGallery.jsx'));

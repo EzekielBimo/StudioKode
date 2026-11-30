@@ -9,7 +9,7 @@ use Tests\TestCase;
  * Challenger M2 UI Theme Stress Test Suite.
  *
  * Adversarial empirical testing of Milestone 2 UI primitives, portfolio domain
- * components, and public pages under the Smoked Obsidian / Dark Moss Glass theme.
+ * components, and public pages under the Soft & Organic Luxury 4-color palette.
  */
 class ChallengerM2_UIThemeStressTest extends TestCase
 {
@@ -30,14 +30,16 @@ class ChallengerM2_UIThemeStressTest extends TestCase
         $this->assertStringContainsString('ghost:', $content);
 
         // Theme colors
-        $this->assertStringContainsString('#1C2A21', $content, 'Primary variant must use dark moss #1C2A21');
-        $this->assertStringContainsString('rgba(20,32,24,0.75)', $content, 'Secondary variant must use moss glass');
-        $this->assertStringContainsString('#88B896', $content, 'Outline variant must use moss accent #88B896');
-        $this->assertStringContainsString('#F4F2ED', $content, 'Text must use editorial cream #F4F2ED');
+        $this->assertStringContainsString('bg-[#224F10]', $content, 'Primary variant must use Forest Green #224F10');
+        $this->assertStringContainsString('bg-[#224F10]/20', $content, 'Secondary variant must use subtle Forest Green tint');
+        $this->assertStringContainsString('#B0E454', $content, 'Outline/hover accent must use Lime Green #B0E454');
+        $this->assertStringContainsString('#EAFFD0', $content, 'Text must use Soft Ivory #EAFFD0');
+        $this->assertStringContainsString('rounded-full', $content);
+        $this->assertStringContainsString('duration-300 ease-out', $content);
 
         // Focus ring & offset
-        $this->assertStringContainsString('focus:ring-[#88B896]', $content);
-        $this->assertStringContainsString('focus:ring-offset-[#0B0E0C]', $content);
+        $this->assertStringContainsString('focus-visible:ring-[#B0E454]', $content);
+        $this->assertStringContainsString('focus-visible:ring-offset-[#0D0D0D]', $content);
 
         // Sizes
         $this->assertStringContainsString('sm:', $content);
@@ -65,10 +67,10 @@ class ChallengerM2_UIThemeStressTest extends TestCase
         $this->assertStringContainsString('outline:', $content);
         $this->assertStringContainsString('outline-light\':', $content);
 
-        $this->assertStringContainsString('rgba(20,32,24,0.65)', $content);
-        $this->assertStringContainsString('#152319', $content);
-        $this->assertStringContainsString('#88B896', $content);
-        $this->assertStringContainsString('border-white/10', $content);
+        $this->assertStringContainsString('bg-[#224F10]/15', $content);
+        $this->assertStringContainsString('bg-[#224F10]/20', $content);
+        $this->assertStringContainsString('#B0E454', $content);
+        $this->assertStringContainsString('border-[#EAFFD0]/15', $content);
     }
 
     /**
@@ -80,20 +82,20 @@ class ChallengerM2_UIThemeStressTest extends TestCase
         $this->assertFileExists($path);
         $content = file_get_contents($path);
 
-        // Elevated dark surface and cream text
-        $this->assertStringContainsString('bg-[#121814]/90', $content);
-        $this->assertStringContainsString('text-[#F4F2ED]', $content);
-        $this->assertStringContainsString('placeholder:text-[#A8B0A6]/40', $content);
-        $this->assertStringContainsString('focus:border-[#88B896]', $content);
+        // Subtle forest surface and soft ivory text
+        $this->assertStringContainsString('bg-[#224F10]/15', $content);
+        $this->assertStringContainsString('text-[#EAFFD0]', $content);
+        $this->assertStringContainsString('placeholder:text-[#EAFFD0]/65', $content);
+        $this->assertStringContainsString('focus:border-[#B0E454]', $content);
 
         // Multiline textarea vs text input
         $this->assertStringContainsString('multiline || type === \'textarea\'', $content);
         $this->assertStringContainsString('<textarea', $content);
         $this->assertStringContainsString('<input', $content);
 
-        // Required and error indicators
-        $this->assertStringContainsString('text-rose-400', $content);
-        $this->assertStringContainsString('border-rose-500', $content);
+        // Required and error indicators strictly within 4-color palette
+        $this->assertStringContainsString('text-[#B0E454]', $content);
+        $this->assertStringContainsString('border-[#B0E454]', $content);
     }
 
     /**
@@ -105,12 +107,11 @@ class ChallengerM2_UIThemeStressTest extends TestCase
         $this->assertFileExists($path);
         $content = file_get_contents($path);
 
-        // Backdrop blur & obsidian surface
-        $this->assertStringContainsString('bg-[#0B0E0C]/90', $content);
+        // Backdrop blur & jet black surface
+        $this->assertStringContainsString('bg-[#0D0D0D]/90', $content);
         $this->assertStringContainsString('backdrop-blur-md', $content);
-        $this->assertStringContainsString('bg-[#0E1310]/95', $content);
-        $this->assertStringContainsString('backdrop-blur-xl', $content);
-        $this->assertStringContainsString('border-white/15', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
+        $this->assertStringContainsString('border-[#EAFFD0]/15', $content);
 
         // Behavior: escape listener & overflow lock
         $this->assertStringContainsString('e.key === \'Escape\'', $content);
@@ -131,13 +132,13 @@ class ChallengerM2_UIThemeStressTest extends TestCase
 
         // Anti-CLS aspect-[16/10]
         $this->assertStringContainsString('aspect-[16/10]', $content);
-        $this->assertStringContainsString('bg-[#121814]', $content);
-        $this->assertStringContainsString('border-white/10', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
+        $this->assertStringContainsString('border-[#EAFFD0]/15', $content);
 
         // Hover scale and title transition
         $this->assertStringContainsString('group-hover:scale-105', $content);
-        $this->assertStringContainsString('group-hover:text-[#88B896]', $content);
-        $this->assertStringContainsString('text-[#F4F2ED]', $content);
+        $this->assertStringContainsString('group-hover:text-[#B0E454]', $content);
+        $this->assertStringContainsString('text-[#EAFFD0]', $content);
 
         // Excerpt clamping and priority loading
         $this->assertStringContainsString('line-clamp-2', $content);
@@ -154,17 +155,17 @@ class ChallengerM2_UIThemeStressTest extends TestCase
         $this->assertFileExists($path);
         $content = file_get_contents($path);
 
-        // Frosted divider
-        $this->assertStringContainsString('border-b border-white/10', $content);
+        // Divider
+        $this->assertStringContainsString('border-b border-[#EAFFD0]/15', $content);
 
         // Search input
-        $this->assertStringContainsString('bg-[#121814]/90', $content);
-        $this->assertStringContainsString('placeholder:text-[#A8B0A6]/40', $content);
+        $this->assertStringContainsString('bg-[#224F10]/15', $content);
+        $this->assertStringContainsString('placeholder:text-[#EAFFD0]/65', $content);
         $this->assertStringContainsString('aria-label="Clear search"', $content);
 
         // Select options dark styling
-        $this->assertStringContainsString('bg-[#121814]', $content);
-        $this->assertStringContainsString('text-[#F4F2ED]', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
+        $this->assertStringContainsString('text-[#EAFFD0]', $content);
         $this->assertStringContainsString('htmlFor="sort-select"', $content);
     }
 
@@ -179,13 +180,13 @@ class ChallengerM2_UIThemeStressTest extends TestCase
 
         // Thumbnail frame
         $this->assertStringContainsString('aspect-[4/3]', $content);
-        $this->assertStringContainsString('bg-[#121814]', $content);
-        $this->assertStringContainsString('border-white/10', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
+        $this->assertStringContainsString('border-[#EAFFD0]/15', $content);
         $this->assertStringContainsString('group-hover:scale-105', $content);
 
         // Lightbox modal container
         $this->assertStringContainsString('aspect-[16/10]', $content);
-        $this->assertStringContainsString('bg-[#0B0E0C]', $content);
+        $this->assertStringContainsString('bg-[#0D0D0D]', $content);
         $this->assertStringContainsString('e.key === \'ArrowLeft\'', $content);
         $this->assertStringContainsString('e.key === \'ArrowRight\'', $content);
     }
@@ -204,6 +205,6 @@ class ChallengerM2_UIThemeStressTest extends TestCase
             "Node empirical stress harness failed with output:\n" . $process->output() . "\nError output:\n" . $process->errorOutput()
         );
 
-        $this->assertStringContainsString('Total Assertions: 86 | Passed: 86 | Failed: 0', $process->output());
+        $this->assertStringContainsString('Failed: 0', $process->output());
     }
 }

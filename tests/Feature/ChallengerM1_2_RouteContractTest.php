@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use Database\Seeders\DatabaseSeeder;
@@ -235,76 +234,21 @@ class ChallengerM1_2_RouteContractTest extends TestCase
     }
 
     /**
-     * Challenge Route 7: POST /inquiries (Inquiries Store)
-     * Verifies HTTP 302 redirect, database record creation, session flash message,
-     * and Inertia flash prop transmission on the subsequent page visit.
+     * Challenge Route 7: Legacy POST /inquiries and POST /contact routes removed
+     * Verifies /inquiries returns 404 on all methods and POST /contact returns 405 Method Not Allowed.
      */
-    public function test_route_7_inquiries_store_redirect_persistence_and_flash_contract(): void
+    public function test_route_7_legacy_inquiry_and_post_contact_routes_removed(): void
     {
-        $inquiryData = [
-            'name' => 'Baroness Charlotte von Berg',
-            'email' => 'charlotte@sanctuary-estates.ch',
-            'phone' => '+41 44 991 4200',
-            'site_location' => 'Lake Zurich, Switzerland',
-            'estimated_area' => '1,450 m²',
-            'budget_range' => '$500,000+',
-            'message' => 'Commissioning an alpine lakeside garden sanctuary with natural reflection pool.',
-        ];
+        foreach (['get', 'post', 'put', 'patch', 'delete'] as $method) {
+            $response = $this->{$method}('/inquiries');
+            $this->assertSame(404, $response->getStatusCode(), "Expected 404 for {$method} /inquiries");
+        }
 
-        // Perform POST request from /contact referer
-        $response = $this->from('/contact')->post('/inquiries', $inquiryData);
-
-        // 1. Assert 302 redirect back to referer
-        $response->assertStatus(302);
-        $response->assertRedirect('/contact');
-        $response->assertSessionHas('success', 'Thank you for contacting StudioKode. Our principal architects will review your project.');
-
-        // 2. Assert database persistence
-        $this->assertDatabaseHas('inquiries', [
-            'name' => 'Baroness Charlotte von Berg',
-            'email' => 'charlotte@sanctuary-estates.ch',
-            'estimated_area' => '1,450 m²',
-            'status' => 'new',
+        $postContact = $this->post('/contact', [
+            'email' => 'client@example.com',
+            'message' => 'Should not hit backend controller',
         ]);
-
-        // 3. Follow redirect and verify Inertia receives flash prop in shared data
-        $followResponse = $this->get('/contact');
-        $followResponse->assertStatus(200);
-        $followResponse->assertInertia(fn (Assert $page) => $page
-            ->component('Contact/Index')
-            ->where('flash.success', 'Thank you for contacting StudioKode. Our principal architects will review your project.')
-        );
-
-        // 4. Subsequent visit verifies flash is transient (consumed)
-        $subsequentResponse = $this->get('/contact');
-        $subsequentResponse->assertInertia(fn (Assert $page) => $page
-            ->component('Contact/Index')
-            ->where('flash.success', null)
-        );
-    }
-
-    /**
-     * Challenge Route 7 Alias: POST /contact (Contact Store)
-     * Verifies that POST /contact is functional as an alias to /inquiries.
-     */
-    public function test_route_7_contact_alias_store_redirect_and_persistence(): void
-    {
-        $inquiryData = [
-            'name' => 'Kenzo Tange Studio',
-            'email' => 'projects@kenzotange-demo.jp',
-            'message' => 'Botanical consultation inquiry via /contact route.',
-        ];
-
-        $response = $this->from('/contact')->post('/contact', $inquiryData);
-
-        $response->assertStatus(302);
-        $response->assertRedirect('/contact');
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('inquiries', [
-            'email' => 'projects@kenzotange-demo.jp',
-            'message' => 'Botanical consultation inquiry via /contact route.',
-        ]);
+        $postContact->assertStatus(405);
     }
 
     /**
@@ -390,8 +334,8 @@ class ChallengerM1_2_RouteContractTest extends TestCase
      */
     public function test_405_method_not_allowed_for_restricted_verbs(): void
     {
-        // GET on /inquiries is not permitted
-        $response = $this->get('/inquiries');
+        // POST on /contact is not permitted (form submits directly via FormSubmit AJAX)
+        $response = $this->post('/contact');
         $this->assertSame(405, $response->getStatusCode());
 
         // PUT on /projects is not permitted

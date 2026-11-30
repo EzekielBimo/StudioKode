@@ -31,16 +31,16 @@ async function runEmpiricalStressTests() {
         for (const v of variants) {
             const html = renderToStaticMarkup(React.createElement(Button, { variant: v }, `Button ${v}`));
             assert(html.includes(`Button ${v}`), `Button renders variant: ${v}`);
-            if (v === 'primary') assert(html.includes('bg-[#1C2A21]'), 'Button primary has moss dark emerald bg');
-            if (v === 'secondary') assert(html.includes('bg-[rgba(20,32,24,0.75)]') && html.includes('backdrop-blur-md'), 'Button secondary has dark moss glass');
-            if (v === 'outline') assert(html.includes('border-[#88B896]/50'), 'Button outline has moss border');
-            if (v === 'outline-light') assert(html.includes('border-white/20'), 'Button outline-light has frosted white border');
-            if (v === 'ghost') assert(html.includes('text-[#C4C9C3]'), 'Button ghost has sage text');
+            if (v === 'primary') assert(html.includes('bg-[#224F10]'), 'Button primary has Forest Green #224F10 bg');
+            if (v === 'secondary') assert(html.includes('bg-[#224F10]/20'), 'Button secondary has Forest Green 20% tint');
+            if (v === 'outline') assert(html.includes('border-[#B0E454]/40'), 'Button outline has Lime Green border');
+            if (v === 'outline-light') assert(html.includes('border-[#EAFFD0]/20'), 'Button outline-light has Soft Ivory 20% border');
+            if (v === 'ghost') assert(html.includes('text-[#EAFFD0]/75'), 'Button ghost has Soft Ivory 75% text');
         }
 
         // Test invalid variant fallback
         const invalidVarHtml = renderToStaticMarkup(React.createElement(Button, { variant: 'nonexistent-variant' }, 'Fallback'));
-        assert(invalidVarHtml.includes('bg-[#1C2A21]'), 'Button falls back to primary on invalid variant');
+        assert(invalidVarHtml.includes('bg-[#224F10]'), 'Button falls back to primary on invalid variant');
 
         // Test all sizes
         const sizes = ['sm', 'md', 'lg'];
@@ -87,15 +87,15 @@ async function runEmpiricalStressTests() {
         for (const bv of badgeVariants) {
             const html = renderToStaticMarkup(React.createElement(Badge, { variant: bv }, `Badge ${bv}`));
             assert(html.includes(`Badge ${bv}`), `Badge renders variant: ${bv}`);
-            if (bv === 'neutral') assert(html.includes('bg-[rgba(20,32,24,0.65)]'), 'Badge neutral dark moss glass');
-            if (bv === 'foliage') assert(html.includes('bg-[#152319]') && html.includes('text-[#88B896]'), 'Badge foliage dark moss accent');
-            if (bv === 'outline') assert(html.includes('border-white/15'), 'Badge outline frosted border');
-            if (bv === 'outline-light') assert(html.includes('border-white/25'), 'Badge outline-light frosted border');
+            if (bv === 'neutral') assert(html.includes('bg-[#224F10]/15'), 'Badge neutral subtle Forest Green tint');
+            if (bv === 'foliage') assert(html.includes('bg-[#224F10]/20') && html.includes('text-[#B0E454]'), 'Badge foliage Forest Green tint & Lime Green text');
+            if (bv === 'outline') assert(html.includes('border-[#EAFFD0]/15'), 'Badge outline Soft Ivory 15% border');
+            if (bv === 'outline-light') assert(html.includes('border-[#EAFFD0]/20'), 'Badge outline-light Soft Ivory 20% border');
         }
 
         // Test invalid variant fallback
         const invalidBadgeHtml = renderToStaticMarkup(React.createElement(Badge, { variant: 'mystery' }, 'Fallback Badge'));
-        assert(invalidBadgeHtml.includes('bg-[rgba(20,32,24,0.65)]'), 'Badge falls back to neutral on invalid variant');
+        assert(invalidBadgeHtml.includes('bg-[#224F10]/15'), 'Badge falls back to neutral on invalid variant');
 
         // Custom className
         const customBadgeHtml = renderToStaticMarkup(React.createElement(Badge, { className: 'adversarial-badge' }, 'Custom'));
@@ -119,9 +119,9 @@ async function runEmpiricalStressTests() {
         assert(standardInputHtml.includes('id="full_name"'), 'Input uses name as id fallback');
         assert(standardInputHtml.includes('Full Legal Name'), 'Input renders label text');
         assert(standardInputHtml.includes('*'), 'Input renders required asterisk');
-        assert(standardInputHtml.includes('bg-[#121814]/90'), 'Input uses elevated dark obsidian surface #121814');
-        assert(standardInputHtml.includes('text-[#F4F2ED]'), 'Input uses high-contrast cream text');
-        assert(standardInputHtml.includes('placeholder:text-[#A8B0A6]/40'), 'Input uses sage placeholder styling');
+        assert(standardInputHtml.includes('bg-[#224F10]/15'), 'Input uses subtle Forest Green surface #224F10/15');
+        assert(standardInputHtml.includes('text-[#EAFFD0]'), 'Input uses Soft Ivory text #EAFFD0');
+        assert(standardInputHtml.includes('placeholder:text-[#EAFFD0]/65'), 'Input uses Soft Ivory 65% placeholder styling');
 
         // Multiline textarea
         const multilineHtml = renderToStaticMarkup(React.createElement(Input, {
@@ -146,8 +146,8 @@ async function runEmpiricalStressTests() {
             error: 'Alamat email wajib diisi',
         }));
         assert(errorInputHtml.includes('Alamat email wajib diisi'), 'Input renders error message');
-        assert(errorInputHtml.includes('border-rose-500/80'), 'Input has rose error border classes');
-        assert(errorInputHtml.includes('text-rose-400'), 'Input error text has rose color');
+        assert(errorInputHtml.includes('border-[#B0E454]'), 'Input has Lime Green error border class');
+        assert(errorInputHtml.includes('text-[#B0E454]'), 'Input error text has Lime Green color');
 
         // Label omission
         const noLabelInputHtml = renderToStaticMarkup(React.createElement(Input, { name: 'unlabeled' }));
@@ -177,9 +177,9 @@ async function runEmpiricalStressTests() {
         }, React.createElement('div', { id: 'modal-inner' }, 'Secret Blueprints')));
         assert(openModalHtml.includes('Sanctuary Masterplan Preview'), 'Modal renders title');
         assert(openModalHtml.includes('Secret Blueprints'), 'Modal renders children content');
-        assert(openModalHtml.includes('bg-[#0B0E0C]/90') && openModalHtml.includes('backdrop-blur-md'), 'Modal overlay has obsidian glass backdrop');
-        assert(openModalHtml.includes('bg-[#0E1310]/95') && openModalHtml.includes('backdrop-blur-xl'), 'Modal container has elevated obsidian card body');
-        assert(openModalHtml.includes('border-white/15'), 'Modal container has frosted glass border');
+        assert(openModalHtml.includes('bg-[#0D0D0D]/90') && openModalHtml.includes('backdrop-blur-md'), 'Modal overlay has Jet Black backdrop');
+        assert(openModalHtml.includes('bg-[#0D0D0D]') && openModalHtml.includes('text-[#EAFFD0]'), 'Modal container has Jet Black card body');
+        assert(openModalHtml.includes('border-[#EAFFD0]/15'), 'Modal container has Soft Ivory 15% border');
         assert(openModalHtml.includes('aria-label="Close modal"'), 'Modal close button has accessible aria-label');
         assert(openModalHtml.includes('max-w-4xl'), 'Modal honors custom maxWidth prop');
 
@@ -218,9 +218,9 @@ async function runEmpiricalStressTests() {
         assert(cardHtml.includes('href="/projects/sanctuary-ubud-valley"'), 'ProjectCard links to project slug');
         assert(cardHtml.includes('Ubud Valley Living Topography'), 'ProjectCard renders project title');
         assert(cardHtml.includes('aspect-[16/10]'), 'ProjectCard preserves strict anti-CLS aspect-[16/10]');
-        assert(cardHtml.includes('bg-[#121814]'), 'ProjectCard image container has elevated dark obsidian background');
+        assert(cardHtml.includes('bg-[#0D0D0D]'), 'ProjectCard image container has Jet Black background');
         assert(cardHtml.includes('group-hover:scale-105'), 'ProjectCard has image zoom hover effect');
-        assert(cardHtml.includes('group-hover:text-[#88B896]'), 'ProjectCard has title moss hover transition');
+        assert(cardHtml.includes('group-hover:text-[#B0E454]'), 'ProjectCard has title Lime Green hover transition');
         assert(cardHtml.includes('Featured Sanctuary'), 'ProjectCard renders Featured Sanctuary badge when is_featured=true');
         assert(cardHtml.includes('4,500 m²'), 'ProjectCard renders area size');
         assert(cardHtml.includes('Gianyar, Bali'), 'ProjectCard renders location');
@@ -254,9 +254,9 @@ async function runEmpiricalStressTests() {
         assert(filterHtml.includes('value="bamboo"'), 'FilterBar reflects search value');
         assert(filterHtml.includes('aria-label="Clear search"'), 'FilterBar shows clear button when search is non-empty');
         assert(filterHtml.includes('Showing 4 of 12 Works'), 'FilterBar renders count indicators');
-        assert(filterHtml.includes('border-b border-white/10'), 'FilterBar has frosted divider border-b border-white/10');
-        assert(filterHtml.includes('bg-[#121814]'), 'FilterBar dropdown has dark elevated obsidian surface');
-        assert(filterHtml.includes('text-[#F4F2ED]'), 'FilterBar dropdown text has high contrast cream');
+        assert(filterHtml.includes('border-b border-[#EAFFD0]/15'), 'FilterBar has Soft Ivory 15% divider border');
+        assert(filterHtml.includes('bg-[#224F10]/15'), 'FilterBar dropdown has subtle Forest Green surface');
+        assert(filterHtml.includes('text-[#EAFFD0]'), 'FilterBar dropdown text has Soft Ivory contrast');
         assert(filterHtml.includes('for="sort-select"'), 'FilterBar includes accessible HTML for attribute on label');
 
         // Empty search FilterBar
@@ -287,14 +287,8 @@ async function runEmpiricalStressTests() {
         assert(undefinedGalleryHtml === '', 'ImageGallery safely returns null when images prop is omitted');
 
         // Null gallery edge case check
-        let nullImagesThrew = false;
-        try {
-            renderToStaticMarkup(React.createElement(ImageGallery, { images: null }));
-        } catch (e) {
-            nullImagesThrew = true;
-            console.log(`  ℹ OBSERVATION: ImageGallery throws TypeError when images=null is passed (${e.message})`);
-        }
-        assert(nullImagesThrew, 'ImageGallery dependency array evaluates images.length on null (Vulnerability/Edge case confirmed)');
+        const nullGalleryHtml = renderToStaticMarkup(React.createElement(ImageGallery, { images: null }));
+        assert(nullGalleryHtml === '', 'ImageGallery safely returns null without throwing when images is null');
 
         // Multi-image gallery
         const sampleImages = [
@@ -305,11 +299,11 @@ async function runEmpiricalStressTests() {
 
         const galleryHtml = renderToStaticMarkup(React.createElement(ImageGallery, { images: sampleImages }));
         assert(galleryHtml.includes('aspect-[4/3]'), 'ImageGallery preserves thumbnail aspect-[4/3]');
-        assert(galleryHtml.includes('bg-[#121814]'), 'ImageGallery thumbnail container has elevated obsidian background');
-        assert(galleryHtml.includes('border border-white/10'), 'ImageGallery thumbnail container has frosted border');
+        assert(galleryHtml.includes('bg-[#0D0D0D]'), 'ImageGallery thumbnail container has Jet Black background');
+        assert(galleryHtml.includes('border border-[#EAFFD0]/15'), 'ImageGallery thumbnail container has Soft Ivory 15% border');
         assert(galleryHtml.includes('Cantilevered pool deck'), 'ImageGallery renders caption when available');
         assert(galleryHtml.includes('group-hover:scale-105'), 'ImageGallery thumbnail has hover zoom transition');
-        assert(galleryHtml.includes('backdrop-blur-md'), 'ImageGallery zoom button has backdrop blur');
+        assert(galleryHtml.includes('bg-[#0D0D0D]/90'), 'ImageGallery zoom button uses Jet Black 90% surface');
 
         console.log(`\n======================================================`);
         console.log(`Total Assertions: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);

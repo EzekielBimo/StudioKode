@@ -24,46 +24,49 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0B0E0C] text-[#F5F2EB] flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-[#1C2A21] selection:text-[#F9F8F6]">
-            <Head title={`${id.auth.title} — ${id.brand.name}`} />
+        <div className="min-h-screen bg-[#0D0D0D] text-[#EAFFD0] flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 selection:bg-[#224F10] selection:text-[#EAFFD0]">
+            <Head title={`${id.auth.title} | ${id.brand.name}`} />
 
             {/* Back to public site header button */}
-            <div className="w-full max-w-md mb-6 flex justify-between items-center">
+            <div className="w-full max-w-md mb-6 flex justify-between items-center gap-3">
                 <Link
                     href="/"
-                    className="inline-flex items-center text-xs uppercase tracking-widest text-stone-400 hover:text-emerald-400 font-medium transition-colors group"
+                    className="inline-flex items-center px-4 py-2 min-h-[44px] rounded-full border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 bg-[#224F10]/15 text-xs uppercase tracking-widest text-[#EAFFD0]/70 hover:text-[#B0E454] font-medium transition-all duration-300 ease-out group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                 >
-                    <ArrowLeft className="w-3.5 h-3.5 mr-2 transition-transform group-hover:-translate-x-1" />
+                    <ArrowLeft className="w-3.5 h-3.5 mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
                     {id.auth.back_to_site}
                 </Link>
-                <div className="flex items-center space-x-1 text-xs text-stone-400">
-                    <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full border border-[#EAFFD0]/15 bg-[#224F10]/15 text-xs text-[#EAFFD0]/70">
+                    <Shield className="w-3.5 h-3.5 text-[#B0E454]" />
                     <span className="text-[10px] uppercase tracking-wider font-semibold">SSL Terproteksi</span>
                 </div>
             </div>
 
             {/* Login Card with Framer Motion Entrance */}
             <motion.div
-                initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-                className="w-full max-w-md bg-[#142018]/65 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] p-8 sm:p-10 relative rounded"
+                className="w-full max-w-md bg-[#224F10]/15 border border-[#EAFFD0]/15 p-8 sm:p-10 relative rounded-3xl"
             >
                 {/* Brand Header */}
                 <div className="text-center mb-8">
-                    <Link href="/" className="inline-block group mb-3">
-                        <span className="font-serif text-3xl sm:text-4xl tracking-tight text-stone-100 group-hover:text-emerald-300 transition-colors block">
+                    <Link
+                        href="/"
+                        className="inline-block group mb-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                    >
+                        <span className="font-serif text-3xl sm:text-4xl tracking-tight text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out block">
                             {id.brand.name}
                         </span>
-                        <span className="text-[9px] uppercase tracking-[0.25em] text-stone-400 font-medium block mt-0.5">
+                        <span className="text-[9px] uppercase tracking-[0.25em] text-[#B0E454] font-medium block mt-0.5">
                             {id.brand.tagline}
                         </span>
                     </Link>
-                    <div className="w-12 h-px bg-emerald-500/30 mx-auto my-3" />
-                    <h1 className="font-serif text-xl sm:text-2xl text-stone-100 font-medium">
+                    <div className="w-12 h-px bg-[#B0E454]/40 mx-auto my-3" />
+                    <h1 className="font-serif text-xl sm:text-2xl text-[#EAFFD0] font-medium">
                         {id.auth.heading}
                     </h1>
-                    <p className="mt-2 text-xs text-stone-400 leading-relaxed font-light">
+                    <p className="mt-2 text-xs text-[#EAFFD0]/70 leading-relaxed font-light">
                         {id.auth.subtitle}
                     </p>
                 </div>
@@ -73,11 +76,14 @@ export default function Login() {
                     <motion.div
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 p-3.5 bg-rose-950/80 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2.5 rounded backdrop-blur-md"
+                        className="mb-6 p-3.5 bg-[#0D0D0D] border border-[#EAFFD0]/20 text-[#EAFFD0] text-xs flex items-start gap-2.5 rounded-2xl"
                         role="alert"
                     >
-                        <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                        <span className="font-medium">{flash.error}</span>
+                        <AlertCircle className="w-4 h-4 text-[#B0E454] shrink-0 mt-0.5" />
+                        <span className="font-medium">
+                            <span className="font-semibold text-[#B0E454] mr-1">{id.flash.error}:</span>
+                            {flash.error}
+                        </span>
                     </motion.div>
                 )}
 
@@ -86,10 +92,10 @@ export default function Login() {
                     <motion.div
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 p-3.5 bg-[#142018]/90 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-2.5 rounded backdrop-blur-md"
+                        className="mb-6 p-3.5 bg-[#224F10]/20 border border-[#B0E454]/40 text-[#EAFFD0] text-xs flex items-start gap-2.5 rounded-2xl"
                         role="status"
                     >
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B0E454] shrink-0 mt-0.5" />
                         <span className="font-medium">{flash.success}</span>
                     </motion.div>
                 )}
@@ -100,12 +106,12 @@ export default function Login() {
                     <div>
                         <label
                             htmlFor="email"
-                            className="block text-xs uppercase tracking-wider font-medium text-stone-300 mb-1.5"
+                            className="block text-xs uppercase tracking-wider font-medium text-[#EAFFD0]/75 mb-1.5"
                         >
-                            {id.auth.email_label} <span className="text-rose-400">*</span>
+                            {id.auth.email_label} <span className="text-[#B0E454]">*</span>
                         </label>
                         <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#EAFFD0]/65">
                                 <Mail className="w-4 h-4" />
                             </div>
                             <input
@@ -119,16 +125,17 @@ export default function Login() {
                                 placeholder={id.auth.email_placeholder}
                                 aria-invalid={errors.email ? 'true' : 'false'}
                                 aria-describedby={errors.email ? 'email-error' : undefined}
-                                className={`w-full pl-10 pr-4 py-2.5 bg-[#0E1310]/80 backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] border text-sm text-stone-100 transition-colors placeholder:text-stone-500 focus:outline-none focus:ring-1 rounded ${
+                                className={`w-full pl-11 pr-4 py-2.5 min-h-[44px] bg-[#224F10]/15 border text-sm text-[#EAFFD0] transition-all duration-300 ease-out placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded-2xl ${
                                     errors.email
-                                        ? 'border-rose-500/80 focus:border-rose-500 focus:ring-rose-500/50'
-                                        : 'border-white/10 focus:border-emerald-500/50 focus:ring-emerald-500/50'
+                                        ? 'border-[#B0E454] focus:border-[#B0E454]'
+                                        : 'border-[#EAFFD0]/15 focus:border-[#B0E454]'
                                 }`}
                             />
                         </div>
                         {errors.email && (
-                            <p id="email-error" className="mt-1.5 text-xs text-rose-400 font-medium">
-                                {errors.email}
+                            <p id="email-error" className="mt-1.5 text-xs text-[#B0E454] font-medium flex items-center gap-1.5">
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>{errors.email}</span>
                             </p>
                         )}
                     </div>
@@ -137,12 +144,12 @@ export default function Login() {
                     <div>
                         <label
                             htmlFor="password"
-                            className="block text-xs uppercase tracking-wider font-medium text-stone-300 mb-1.5"
+                            className="block text-xs uppercase tracking-wider font-medium text-[#EAFFD0]/75 mb-1.5"
                         >
-                            {id.auth.password_label} <span className="text-rose-400">*</span>
+                            {id.auth.password_label} <span className="text-[#B0E454]">*</span>
                         </label>
                         <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#EAFFD0]/65">
                                 <Lock className="w-4 h-4" />
                             </div>
                             <input
@@ -156,16 +163,16 @@ export default function Login() {
                                 placeholder={id.auth.password_placeholder}
                                 aria-invalid={errors.password ? 'true' : 'false'}
                                 aria-describedby={errors.password ? 'password-error' : undefined}
-                                className={`w-full pl-10 pr-10 py-2.5 bg-[#0E1310]/80 backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] border text-sm text-stone-100 transition-colors placeholder:text-stone-500 focus:outline-none focus:ring-1 rounded ${
+                                className={`w-full pl-11 pr-12 py-2.5 min-h-[44px] bg-[#224F10]/15 border text-sm text-[#EAFFD0] transition-all duration-300 ease-out placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded-2xl ${
                                     errors.password
-                                        ? 'border-rose-500/80 focus:border-rose-500 focus:ring-rose-500/50'
-                                        : 'border-white/10 focus:border-emerald-500/50 focus:ring-emerald-500/50'
+                                        ? 'border-[#B0E454] focus:border-[#B0E454]'
+                                        : 'border-[#EAFFD0]/15 focus:border-[#B0E454]'
                                 }`}
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-emerald-400 transition-colors focus:outline-none"
+                                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#B0E454] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 aria-label={showPassword ? id.auth.toggle_hide_password : id.auth.toggle_show_password}
                             >
                                 {showPassword ? (
@@ -176,24 +183,32 @@ export default function Login() {
                             </button>
                         </div>
                         {errors.password && (
-                            <p id="password-error" className="mt-1.5 text-xs text-rose-400 font-medium">
-                                {errors.password}
+                            <p id="password-error" className="mt-1.5 text-xs text-[#B0E454] font-medium flex items-center gap-1.5">
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>{errors.password}</span>
                             </p>
                         )}
                     </div>
 
                     {/* Remember Me Toggle */}
                     <div className="flex items-center justify-between pt-1">
-                        <label htmlFor="remember" className="flex items-center cursor-pointer select-none">
+                        <label htmlFor="remember" className="flex items-center min-h-[44px] cursor-pointer select-none">
                             <input
                                 id="remember"
                                 type="checkbox"
                                 name="remember"
                                 checked={data.remember}
                                 onChange={(e) => setData('remember', e.target.checked)}
-                                className="w-4 h-4 rounded border-white/20 bg-[#0E1310] text-emerald-500 focus:ring-emerald-500 accent-emerald-500 cursor-pointer"
+                                className="peer sr-only"
                             />
-                            <span className="ml-2.5 text-xs text-stone-300 font-normal">
+                            <span className="w-4 h-4 rounded-md border border-[#EAFFD0]/20 bg-[#0D0D0D] flex items-center justify-center transition-all duration-300 ease-out peer-checked:bg-[#224F10] peer-checked:border-[#B0E454] peer-focus-visible:ring-2 peer-focus-visible:ring-[#B0E454]">
+                                {data.remember && (
+                                    <svg className="w-3 h-3 text-[#EAFFD0]" viewBox="0 0 12 12" fill="none">
+                                        <path d="M2.5 6L5 8.5L9.5 3.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                )}
+                            </span>
+                            <span className="ml-2.5 text-xs text-[#EAFFD0]/75 font-normal">
                                 {id.auth.remember_me}
                             </span>
                         </label>
@@ -204,12 +219,12 @@ export default function Login() {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full inline-flex items-center justify-center bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-50 transition-all duration-300 py-3 text-xs uppercase tracking-widest font-semibold border border-emerald-400/30 shadow-[0_0_20px_rgba(16,185,129,0.25)] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-[#0B0E0C] disabled:opacity-50 disabled:pointer-events-none select-none rounded"
+                            className="w-full inline-flex items-center justify-center bg-[#224F10] border border-[#B0E454]/40 text-[#EAFFD0] hover:bg-[#B0E454] hover:text-[#0D0D0D] transition-all duration-300 ease-out py-3.5 px-6 min-h-[46px] text-xs uppercase tracking-widest font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] disabled:opacity-50 disabled:pointer-events-none select-none rounded-full"
                         >
                             {processing ? (
                                 <>
                                     <svg
-                                        className="animate-spin -ml-1 mr-2.5 h-4 w-4 text-stone-50"
+                                        className="animate-spin -ml-1 mr-2.5 h-4 w-4 text-current"
                                         xmlns="http://www.w3.org/2000/svg"
                                         fill="none"
                                         viewBox="0 0 24 24"
@@ -238,8 +253,8 @@ export default function Login() {
                 </form>
 
                 {/* Security Footer Notice */}
-                <div className="mt-8 pt-6 border-t border-white/10 text-center">
-                    <p className="text-[11px] text-stone-400 leading-relaxed font-light">
+                <div className="mt-8 pt-6 border-t border-[#EAFFD0]/15 text-center">
+                    <p className="text-[11px] text-[#EAFFD0]/65 leading-relaxed font-light">
                         {id.auth.security_notice}
                     </p>
                 </div>

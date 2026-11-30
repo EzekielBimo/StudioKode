@@ -126,7 +126,7 @@ export default function LoadingScreen({ onComplete }) {
                         transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
                     }}
                     style={{ willChange: 'opacity, transform, filter' }}
-                    className="fixed inset-0 z-50 pointer-events-auto exit:pointer-events-none flex flex-col items-center justify-center bg-[#0B0E0C] text-[#F4F6F0] selection:bg-[#1C3024] select-none overflow-hidden"
+                    className="fixed inset-0 z-50 pointer-events-auto exit:pointer-events-none flex flex-col items-center justify-center bg-[#0D0D0D] text-[#EAFFD0] selection:bg-[#224F10] selection:text-[#EAFFD0] select-none overflow-hidden"
                 >
                     {/* Living Topographic Contour Layer (motion.dev SVG Path Animations) */}
                     <div
@@ -135,13 +135,12 @@ export default function LoadingScreen({ onComplete }) {
                     >
                         <motion.svg
                             initial={{ opacity: 0, scale: 0.92 }}
-                            animate={{ opacity: 0.22, scale: 1, rotate: 360 }}
+                            animate={{ opacity: 0.22, scale: 1 }}
                             transition={{
                                 opacity: { duration: 1.4, ease: 'easeOut' },
                                 scale: { duration: 1.8, ease: 'easeOut' },
-                                rotate: { duration: 240, repeat: Infinity, ease: 'linear' },
                             }}
-                            className="w-[300px] h-[300px] sm:w-[740px] sm:h-[740px] md:w-[1020px] md:h-[1020px] text-[#88B896]"
+                            className="w-[300px] h-[300px] sm:w-[740px] sm:h-[740px] md:w-[1020px] md:h-[1020px] text-[#B0E454]"
                             viewBox="0 0 800 800"
                             fill="none"
                             stroke="currentColor"
@@ -192,22 +191,6 @@ export default function LoadingScreen({ onComplete }) {
                         </motion.svg>
                     </div>
 
-                    {/* Ambient Forest & Lime Green Radial Aura */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{
-                            opacity: [0.35, 0.65, 0.35],
-                            scale: [0.95, 1.08, 0.95],
-                        }}
-                        transition={{
-                            duration: 4.5,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                        }}
-                        className="absolute w-[300px] h-[300px] sm:w-[520px] sm:h-[520px] rounded-full bg-radial from-[#224F10]/50 via-[#142018]/35 to-transparent blur-3xl pointer-events-none"
-                        aria-hidden="true"
-                    />
-
                     {/* Architectural Hero Container */}
                     <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-md w-full">
                         {/* Emblem Plaque with Contour Scan Shimmer & Precision Brackets */}
@@ -217,28 +200,13 @@ export default function LoadingScreen({ onComplete }) {
                             transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
                             className="relative mb-7"
                         >
-                            {/* Radial Lime Halo */}
-                            <motion.div
-                                animate={{
-                                    opacity: [0.25, 0.55, 0.25],
-                                    scale: [0.96, 1.04, 0.96],
-                                }}
-                                transition={{
-                                    duration: 3.2,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                }}
-                                className="absolute inset-0 -m-4 bg-gradient-to-r from-[#224F10]/60 via-[#B0E454]/25 to-[#224F10]/60 rounded-3xl blur-2xl"
-                                aria-hidden="true"
-                            />
-
-                            {/* Frosted Glass Emblem Plaque with Architectural Coordinates */}
-                            <div className="relative p-5 sm:p-6 rounded-3xl bg-[#142018]/80 border border-[#23382B]/90 shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl overflow-hidden">
+                            {/* Emblem Plaque with Architectural Coordinates */}
+                            <div className="relative p-6 sm:p-7 rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 overflow-hidden">
                                 {/* Precision Architectural Corner Crosshairs */}
-                                <div className="absolute top-2 left-2 text-[9px] font-mono text-[#88B896]/40 select-none">+</div>
-                                <div className="absolute top-2 right-2 text-[9px] font-mono text-[#88B896]/40 select-none">+</div>
-                                <div className="absolute bottom-2 left-2 text-[9px] font-mono text-[#88B896]/40 select-none">+</div>
-                                <div className="absolute bottom-2 right-2 text-[9px] font-mono text-[#88B896]/40 select-none">+</div>
+                                <div className="absolute top-2 left-2 text-[9px] font-sans text-[#B0E454]/65 select-none">+</div>
+                                <div className="absolute top-2 right-2 text-[9px] font-sans text-[#B0E454]/65 select-none">+</div>
+                                <div className="absolute bottom-2 left-2 text-[9px] font-sans text-[#B0E454]/65 select-none">+</div>
+                                <div className="absolute bottom-2 right-2 text-[9px] font-sans text-[#B0E454]/65 select-none">+</div>
 
                                 {/* Official StudioKode Brand Emblem */}
                                 <picture className="relative z-10 block">
@@ -246,23 +214,21 @@ export default function LoadingScreen({ onComplete }) {
                                     <img
                                         src="/assets/logo/kode-logo.png"
                                         alt="StudioKode Official Emblem"
-                                        className="h-12 sm:h-16 w-auto object-contain filter drop-shadow-[0_0_18px_rgba(176,228,84,0.38)]"
+                                        className="h-12 sm:h-16 w-auto object-contain"
                                         width="1024"
                                         height="409"
                                         loading="eager"
                                     />
                                 </picture>
 
-                                {/* Dynamic Contour Scan Shimmer Beam across Logo Surface */}
+                                {/* Single Entrance Contour Scan Shimmer Beam across Logo Surface */}
                                 <motion.div
                                     initial={{ x: '-160%', opacity: 0 }}
-                                    animate={{ x: '160%', opacity: [0, 0.85, 0] }}
+                                    animate={{ x: '160%', opacity: [0, 0.7, 0] }}
                                     transition={{
                                         duration: 1.8,
                                         delay: 0.45,
                                         ease: [0.16, 1, 0.3, 1],
-                                        repeat: Infinity,
-                                        repeatDelay: 3.5,
                                     }}
                                     className="absolute inset-0 z-20 w-1/2 h-full bg-gradient-to-r from-transparent via-[#EAFFD0]/20 to-transparent skew-x-[-25deg] pointer-events-none"
                                     aria-hidden="true"
@@ -280,7 +246,7 @@ export default function LoadingScreen({ onComplete }) {
                             <h2 className="text-xs sm:text-sm uppercase tracking-[0.36em] text-[#EAFFD0] font-sans font-medium">
                                 StudioKode
                             </h2>
-                            <p className="text-[10px] tracking-[0.24em] text-[#88B896] uppercase font-mono font-light">
+                            <p className="text-[10px] tracking-[0.24em] text-[#B0E454] uppercase font-sans font-light">
                                 Landscape Architecture &bull; Living Topography
                             </p>
                         </motion.div>
@@ -293,9 +259,9 @@ export default function LoadingScreen({ onComplete }) {
                             className="w-full max-w-xs space-y-3"
                         >
                             {/* Hairline Progress Track */}
-                            <div className="relative h-[2.5px] w-full bg-[#16221A] rounded-full overflow-hidden border border-white/5">
+                            <div className="relative h-[2.5px] w-full bg-[#224F10]/20 rounded-full overflow-hidden border border-[#EAFFD0]/15">
                                 <motion.div
-                                    className="h-full bg-gradient-to-r from-[#224F10] via-[#88B896] to-[#B0E454] rounded-full shadow-[0_0_12px_rgba(176,228,84,0.75)]"
+                                    className="h-full bg-gradient-to-r from-[#224F10] to-[#B0E454] rounded-full"
                                     initial={{ width: '0%' }}
                                     animate={{ width: `${progress}%` }}
                                     transition={{ ease: 'easeOut', duration: 0.1 }}
@@ -303,8 +269,8 @@ export default function LoadingScreen({ onComplete }) {
                             </div>
 
                             {/* Phase Telemetry and Percentage Readout */}
-                            <div className="flex items-center justify-between text-[10px] font-mono tracking-widest text-[#A8B0A6]">
-                                <span className="text-[#88B896]/95 transition-all duration-300">
+                            <div className="flex items-center justify-between text-[10px] font-sans tracking-widest text-[#EAFFD0]/70">
+                                <span className="text-[#B0E454] transition-all duration-300">
                                     {currentStage.label}
                                 </span>
                                 <span className="text-[#EAFFD0] tabular-nums font-semibold ml-2">
@@ -313,7 +279,7 @@ export default function LoadingScreen({ onComplete }) {
                             </div>
 
                             {/* Subtle Architectural Survey Telemetry Coordinate */}
-                            <div className="text-[9px] font-mono tracking-[0.22em] text-[#88B896]/50 uppercase text-center pt-1">
+                            <div className="text-[9px] font-sans tracking-[0.22em] text-[#EAFFD0]/65 uppercase text-center pt-1">
                                 {currentStage.telemetry}
                             </div>
                         </motion.div>

@@ -3,13 +3,34 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
+#[Group('mysql')]
 class ChallengerMySQLTest extends TestCase
 {
+    private static ?bool $mysqlReachable = null;
+    private static string $mysqlSkipReason = '';
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (self::$mysqlReachable === null) {
+            $socket = @fsockopen('127.0.0.1', 3306, $errno, $errstr, 0.5);
+            if ($socket === false) {
+                self::$mysqlReachable = false;
+                self::$mysqlSkipReason = "Local MySQL server (127.0.0.1:3306) is not running ({$errstr}).";
+            } else {
+                fclose($socket);
+                self::$mysqlReachable = true;
+            }
+        }
+
+        if (!self::$mysqlReachable) {
+            $this->markTestSkipped(self::$mysqlSkipReason);
+        }
+
         config([
             'database.connections.mysql.host' => '127.0.0.1',
             'database.connections.mysql.port' => '3306',
@@ -45,7 +66,7 @@ class ChallengerMySQLTest extends TestCase
         $tableNames = array_map(fn ($r) => $r->TABLE_NAME, $tables);
         $this->assertContains('projects', $tableNames);
         $this->assertContains('project_images', $tableNames);
-        $this->assertContains('inquiries', $tableNames);
+        $this->assertNotContains('inquiries', $tableNames, 'Inquiries table must NOT exist');
         $this->assertNotContains('categories', $tableNames, 'Categories table must NOT exist');
 
         // Check foreign key constraint and CASCADE rule

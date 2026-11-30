@@ -4,29 +4,25 @@
 
 @layer base {
     :root {
-        /* StudioKode Modern Luxury Tech / Architectural Palette Tokens */
         --color-jet-black: #0D0D0D;
         --color-forest-green: #224F10;
-        --color-lime-green: #B0E454;
         --color-soft-ivory: #EAFFD0;
-
-        /* Compatibility & Legacy Preservation Tokens */
-        --color-obsidian-base: #0B0E0C;
-        --color-cream-text: #F4F6F0;
-        --color-moss-selection: #1C3024;
+        --color-lime-green: #B0E454;
+        --surface-tint: rgba(34, 79, 16, 0.16);
+        --border-subtle: rgba(234, 255, 208, 0.15);
     }
 
     html {
         color-scheme: dark;
         scroll-behavior: smooth;
-        background-color: #0D0D0D; /* Legacy canvas token: #0B0E0C */
-        color: #EAFFD0; /* Legacy text token: #F4F6F0 */
+        background-color: var(--color-jet-black);
+        color: var(--color-soft-ivory);
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
 
     ::selection {
-        background-color: #224F10; /* Legacy selection bg: #1C3024 */
-        color: #EAFFD0; /* Legacy selection text: #F4F6F0 */
+        background-color: var(--color-forest-green);
+        color: var(--color-soft-ivory);
     }
 
     h1, h2, h3, h4, .font-serif {
@@ -35,34 +31,6 @@
 }
 
 @layer utilities {
-    .glass-moss {
-        background-color: rgba(20, 32, 24, 0.65);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .glass-obsidian {
-        background-color: rgba(14, 19, 16, 0.85);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    .glass-forest {
-        background-color: rgba(34, 79, 16, 0.65);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .glass-jet {
-        background-color: rgba(13, 13, 13, 0.85);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
     .no-scrollbar::-webkit-scrollbar,
     .scrollbar-none::-webkit-scrollbar {
         display: none;

@@ -45,24 +45,24 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'app.blade.php declares canonical responsive viewport meta tag'
         );
         assert(
-            appBlade.includes('<meta name="theme-color" content="#0B0E0C">'),
-            'app.blade.php declares obsidian dark meta theme-color'
+            appBlade.includes('<meta name="theme-color" content="#0D0D0D">'),
+            'app.blade.php declares Jet Black meta theme-color'
         );
         assert(
-            appBlade.includes('bg-[#0B0E0C]') && appBlade.includes('text-[#F4F6F0]'),
-            'app.blade.php sets dark obsidian base canvas and high-contrast text'
+            appBlade.includes('bg-[#0D0D0D]') && appBlade.includes('text-[#EAFFD0]'),
+            'app.blade.php sets Jet Black base canvas and Soft Ivory text'
         );
 
         const appCss = fs.readFileSync('resources/css/app.css', 'utf8');
         assert(
-            appCss.includes('@layer utilities') && appCss.includes('.glass-moss') && appCss.includes('.glass-obsidian'),
-            'app.css defines glass-moss and glass-obsidian utilities'
+            appCss.includes('--color-jet-black') && appCss.includes('--color-forest-green') && appCss.includes('--color-soft-ivory') && appCss.includes('--color-lime-green'),
+            'app.css defines 4 official brand CSS variables'
         );
 
         const tailwindConfig = fs.readFileSync('tailwind.config.js', 'utf8');
         assert(
-            tailwindConfig.includes("'#0B0E0C'") && tailwindConfig.includes("'#142018'"),
-            'tailwind.config.js includes obsidian base and moss color tokens'
+            tailwindConfig.includes("'#0D0D0D'") && tailwindConfig.includes("'#224F10'") && tailwindConfig.includes("'#EAFFD0'") && tailwindConfig.includes("'#B0E454'"),
+            'tailwind.config.js includes all 4 official brand color tokens'
         );
 
         // ===================================================================
@@ -73,7 +73,6 @@ async function runMilestone4ThemeAdversarialChallenge() {
         const tableFiles = [
             'resources/js/Pages/Admin/Dashboard/Index.jsx',
             'resources/js/Pages/Admin/Projects/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Index.jsx',
         ];
 
         for (const file of tableFiles) {
@@ -127,7 +126,7 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'resources/js/Components/Navigation/Footer.jsx',
             'resources/js/Components/Portfolio/ImageGallery.jsx',
             'resources/js/Pages/Admin/Dashboard/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Show.jsx',
+            'resources/js/Pages/Admin/Profile/Edit.jsx',
             'resources/js/Pages/Admin/Projects/Create.jsx',
             'resources/js/Pages/Admin/Projects/Edit.jsx',
             'resources/js/Pages/Contact/Index.jsx',
@@ -240,8 +239,8 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'MobileMenu.jsx: is scoped to mobile (md:hidden) with overflow containment'
         );
         assert(
-            mobileMenuCode.includes('bg-[#0E1310]/95') && mobileMenuCode.includes('backdrop-blur-xl'),
-            'MobileMenu.jsx: applies dark obsidian glass styling'
+            mobileMenuCode.includes('bg-[#0D0D0D]') && mobileMenuCode.includes('border-[#EAFFD0]/15'),
+            'MobileMenu.jsx: applies Jet Black surface and Soft Ivory 15% border'
         );
 
         const adminLayoutCode = fs.readFileSync('resources/js/Layouts/AdminLayout.jsx', 'utf8');
@@ -250,7 +249,7 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'AdminLayout.jsx: mobile top bar is visible on mobile (< 768px) with sticky top-0 z-40'
         );
         assert(
-            adminLayoutCode.includes('md:hidden fixed inset-0 z-50 flex') && adminLayoutCode.includes('bg-black/60 backdrop-blur-sm'),
+            adminLayoutCode.includes('md:hidden fixed inset-0 z-50 flex') && adminLayoutCode.includes('bg-[#0D0D0D]/80'),
             'AdminLayout.jsx: mobile slide-over drawer has fixed inset-0 z-50 backdrop overlay'
         );
         assert(
@@ -302,8 +301,8 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'Input.jsx: inputs take full container width (w-full) with comfortable touch padding (px-4 py-2.5)'
         );
         assert(
-            inputCode.includes('border-rose-500/80') && inputCode.includes('border-white/15'),
-            'Input.jsx: implements mutually exclusive error and standard frosted border classes'
+            inputCode.includes('border-[#B0E454]') && inputCode.includes('border-[#EAFFD0]/15'),
+            'Input.jsx: implements mutually exclusive Lime Green error and Soft Ivory 15% border classes'
         );
 
         const contactCode = fs.readFileSync('resources/js/Pages/Contact/Index.jsx', 'utf8');
@@ -312,8 +311,8 @@ async function runMilestone4ThemeAdversarialChallenge() {
             'Contact/Index.jsx: master layout stacks as 1 col on mobile and 12-col grid on desktop'
         );
         assert(
-            contactCode.includes('grid grid-cols-1 sm:grid-cols-2 gap-6'),
-            'Contact/Index.jsx: form input rows collapse to 1 column on mobile (< 640px) and 2 columns on tablet/desktop'
+            contactCode.includes('border-b border-[#EAFFD0]/15'),
+            'Contact/Index.jsx: compose-email rows use clean 1px border-bottom dividers'
         );
 
         const loginCode = fs.readFileSync('resources/js/Pages/Admin/Auth/Login.jsx', 'utf8');
@@ -330,20 +329,20 @@ async function runMilestone4ThemeAdversarialChallenge() {
         // 8.1 Button.jsx
         const { default: Button } = await vite.ssrLoadModule('/resources/js/Components/UI/Button.jsx');
         const primaryBtn = renderToStaticMarkup(React.createElement(Button, { variant: 'primary', size: 'lg' }, 'Initiate'));
-        assert(primaryBtn.includes('bg-[#1C2A21]') && primaryBtn.includes('px-7 py-3.5'), 'Button SSR: primary variant lg size renders properly');
+        assert(primaryBtn.includes('bg-[#224F10]') && primaryBtn.includes('px-7 py-3.5'), 'Button SSR: primary variant lg size renders properly');
 
         // 8.2 Badge.jsx
         const { default: Badge } = await vite.ssrLoadModule('/resources/js/Components/UI/Badge.jsx');
         const badgeFoliage = renderToStaticMarkup(React.createElement(Badge, { variant: 'foliage' }, 'Sanctuary'));
-        assert(badgeFoliage.includes('bg-[#152319]') && badgeFoliage.includes('Sanctuary'), 'Badge SSR: foliage variant renders properly');
+        assert(badgeFoliage.includes('bg-[#224F10]/20') && badgeFoliage.includes('Sanctuary'), 'Badge SSR: foliage variant renders properly');
 
         // 8.3 Input.jsx
         const { default: Input } = await vite.ssrLoadModule('/resources/js/Components/UI/Input.jsx');
         const cleanInput = renderToStaticMarkup(React.createElement(Input, { label: 'Client Name', name: 'name', placeholder: 'Julian Finch' }));
-        assert(cleanInput.includes('Client Name') && cleanInput.includes('border-white/15'), 'Input SSR: clean text input renders properly');
+        assert(cleanInput.includes('Client Name') && cleanInput.includes('border-[#EAFFD0]/15'), 'Input SSR: clean text input renders properly');
 
         const errorInput = renderToStaticMarkup(React.createElement(Input, { label: 'Email', name: 'email', error: 'Email wajib diisi' }));
-        assert(errorInput.includes('border-rose-500/80') && !errorInput.includes('border-white/15'), 'Input SSR: error state maintains mutual exclusivity');
+        assert(errorInput.includes('border-[#B0E454]') && !errorInput.includes('border-[#EAFFD0]/15'), 'Input SSR: error state maintains mutual exclusivity');
 
         // 8.4 Modal.jsx
         const { default: Modal } = await vite.ssrLoadModule('/resources/js/Components/UI/Modal.jsx');
@@ -393,8 +392,8 @@ async function runMilestone4ThemeAdversarialChallenge() {
             images: mockGallery,
         }));
         assert(
-            managerHtml.includes('aspect-[4/3]') && managerHtml.includes('bg-[#E6E2DD]'),
-            'ProjectGalleryManager SSR: strictly preserves aspect-[4/3] and bg-[#E6E2DD] tokens'
+            managerHtml.includes('aspect-[4/3]') && managerHtml.includes('bg-[#0D0D0D]'),
+            'ProjectGalleryManager SSR: preserves aspect-[4/3] and bg-[#0D0D0D] 4-color token'
         );
 
         // ===================================================================

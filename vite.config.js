@@ -1,13 +1,20 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
+import path from 'path';
 
 export default defineConfig({
     server: {
         host: '127.0.0.1',
+        port: 5173,
+        strictPort: true,
         cors: true,
         watch: {
             usePolling: true,
+        },
+        hmr: {
+            host: '127.0.0.1',
         },
     },
     plugins: [
@@ -16,6 +23,24 @@ export default defineConfig({
             refresh: true,
         }),
         react(),
+        {
+            name: 'keep-hot-file',
+            configureServer(server) {
+                const hotPath = path.resolve(__dirname, 'public/hot');
+                const writeHot = () => {
+                    try {
+                        fs.writeFileSync(hotPath, 'http://127.0.0.1:5173');
+                    } catch (e) {}
+                };
+                writeHot();
+                server.middlewares.use((req, res, next) => {
+                    if (!fs.existsSync(hotPath)) {
+                        writeHot();
+                    }
+                    next();
+                });
+            },
+        },
     ],
     build: {
         chunkSizeWarningLimit: 600,

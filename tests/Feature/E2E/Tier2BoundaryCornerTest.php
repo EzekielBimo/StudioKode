@@ -2,15 +2,16 @@
 
 namespace Tests\Feature\E2E;
 
-use App\Models\Inquiry;
 use App\Models\Project;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 
 class Tier2BoundaryCornerTest extends E2ETestCase
 {
     /*
     |--------------------------------------------------------------------------
-    | Category Boundaries (8 tests)
+    | Retained Category Boundaries (8 tests)
     |--------------------------------------------------------------------------
     */
 
@@ -105,7 +106,7 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Search Boundaries (8 tests)
+    | Retained Search Boundaries (8 tests)
     |--------------------------------------------------------------------------
     */
 
@@ -198,7 +199,7 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Sort Boundaries (6 tests)
+    | Retained Sort Boundaries (6 tests)
     |--------------------------------------------------------------------------
     */
 
@@ -262,51 +263,44 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Project Slug Resolution Boundaries (8 tests)
+    | Retained Project Slug Resolution Boundaries (8 tests)
     |--------------------------------------------------------------------------
     */
 
     public function test_bva_slug_non_existent_returns_404(): void
     {
-        $response = $this->get('/projects/non-existent-garden-sanctuary');
-        $response->assertStatus(404);
+        $this->get('/projects/non-existent-garden-sanctuary')->assertStatus(404);
     }
 
     public function test_bva_slug_numeric_unseeded_returns_404(): void
     {
-        $response = $this->get('/projects/999999');
-        $response->assertStatus(404);
+        $this->get('/projects/999999')->assertStatus(404);
     }
 
     public function test_bva_slug_sql_injection_payload_returns_404(): void
     {
-        $response = $this->get('/projects/%27%20OR%201=1--');
-        $response->assertStatus(404);
+        $this->get('/projects/%27%20OR%201=1--')->assertStatus(404);
     }
 
     public function test_bva_slug_xss_payload_returns_404(): void
     {
-        $response = $this->get('/projects/%3Cscript%3Ealert(1)%3C%2Fscript%3E');
-        $response->assertStatus(404);
+        $this->get('/projects/%3Cscript%3Ealert(1)%3C%2Fscript%3E')->assertStatus(404);
     }
 
     public function test_bva_slug_uppercase_returns_404_or_redirects(): void
     {
-        $response = $this->get('/projects/NON-EXISTENT-UPPERCASE-SLUG');
-        $response->assertStatus(404);
+        $this->get('/projects/NON-EXISTENT-UPPERCASE-SLUG')->assertStatus(404);
     }
 
     public function test_bva_slug_trailing_whitespace_trimmed_or_404(): void
     {
-        $response = $this->get('/projects/non-existent-slug%20');
-        $response->assertStatus(404);
+        $this->get('/projects/non-existent-slug%20')->assertStatus(404);
     }
 
     public function test_bva_slug_with_subpath_returns_404(): void
     {
         $project = Project::firstOrFail();
-        $response = $this->get('/projects/' . $project->slug . '/unexpected-subpath');
-        $response->assertStatus(404);
+        $this->get('/projects/' . $project->slug . '/unexpected-subpath')->assertStatus(404);
     }
 
     public function test_bva_slug_special_characters_dot_dot_returns_404(): void
@@ -317,278 +311,7 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     /*
     |--------------------------------------------------------------------------
-    | Inquiry Form Validation Boundaries (22 tests)
-    |--------------------------------------------------------------------------
-    */
-
-    public function test_bva_inquiry_empty_payload_fails_validation_for_required_fields(): void
-    {
-        $initialCount = Inquiry::count();
-        $response = $this->post('/inquiries', []);
-        $response->assertSessionHasErrors(['name', 'email', 'message']);
-        $this->assertEquals($initialCount, Inquiry::count());
-    }
-
-    public function test_bva_inquiry_missing_name_fails_validation(): void
-    {
-        $initialCount = Inquiry::count();
-        $response = $this->post('/inquiries', [
-            'email' => 'client@studiokode.design',
-            'message' => 'Site assessment request.',
-        ]);
-        $response->assertSessionHasErrors(['name']);
-        $this->assertEquals($initialCount, Inquiry::count());
-    }
-
-    public function test_bva_inquiry_missing_email_fails_validation(): void
-    {
-        $initialCount = Inquiry::count();
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'message' => 'Site assessment request.',
-        ]);
-        $response->assertSessionHasErrors(['email']);
-        $this->assertEquals($initialCount, Inquiry::count());
-    }
-
-    public function test_bva_inquiry_missing_message_fails_validation(): void
-    {
-        $initialCount = Inquiry::count();
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-        ]);
-        $response->assertSessionHasErrors(['message']);
-        $this->assertEquals($initialCount, Inquiry::count());
-    }
-
-    public function test_bva_inquiry_invalid_email_format_fails_validation(): void
-    {
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'invalid-email-format-without-at',
-            'message' => 'Site assessment request.',
-        ]);
-        $response->assertSessionHasErrors(['email']);
-    }
-
-    public function test_bva_inquiry_name_exact_255_chars_passes_validation(): void
-    {
-        $name = str_repeat('A', 255);
-        $response = $this->post('/inquiries', [
-            'name' => $name,
-            'email' => 'alex@hayes.com',
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['name' => $name]);
-    }
-
-    public function test_bva_inquiry_name_256_chars_fails_validation(): void
-    {
-        $name = str_repeat('A', 256);
-        $response = $this->post('/inquiries', [
-            'name' => $name,
-            'email' => 'alex@hayes.com',
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['name']);
-    }
-
-    public function test_bva_inquiry_email_exact_255_chars_passes_validation(): void
-    {
-        // 243 chars + '@example.com' (12 chars) = 255 chars
-        $email = str_repeat('a', 243) . '@example.com';
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => $email,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['email' => $email]);
-    }
-
-    public function test_bva_inquiry_email_256_chars_fails_validation(): void
-    {
-        // 244 chars + '@example.com' = 256 chars
-        $email = str_repeat('a', 244) . '@example.com';
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => $email,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['email']);
-    }
-
-    public function test_bva_inquiry_phone_exact_50_chars_passes_validation(): void
-    {
-        $phone = str_repeat('1', 50);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'phone' => $phone,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['phone' => $phone]);
-    }
-
-    public function test_bva_inquiry_phone_51_chars_fails_validation(): void
-    {
-        $phone = str_repeat('1', 51);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'phone' => $phone,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['phone']);
-    }
-
-    public function test_bva_inquiry_site_location_exact_255_chars_passes_validation(): void
-    {
-        $location = str_repeat('L', 255);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'site_location' => $location,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['site_location' => $location]);
-    }
-
-    public function test_bva_inquiry_site_location_256_chars_fails_validation(): void
-    {
-        $location = str_repeat('L', 256);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'site_location' => $location,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['site_location']);
-    }
-
-    public function test_bva_inquiry_estimated_area_exact_100_chars_passes_validation(): void
-    {
-        $area = str_repeat('9', 97) . ' m²';
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'estimated_area' => $area,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['estimated_area' => $area]);
-    }
-
-    public function test_bva_inquiry_estimated_area_101_chars_fails_validation(): void
-    {
-        $area = str_repeat('9', 101);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'estimated_area' => $area,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['estimated_area']);
-    }
-
-    public function test_bva_inquiry_budget_range_exact_100_chars_passes_validation(): void
-    {
-        $budget = str_repeat('B', 100);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'budget_range' => $budget,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['budget_range' => $budget]);
-    }
-
-    public function test_bva_inquiry_budget_range_101_chars_fails_validation(): void
-    {
-        $budget = str_repeat('B', 101);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'budget_range' => $budget,
-            'message' => 'Valid consultation request.',
-        ]);
-        $response->assertSessionHasErrors(['budget_range']);
-    }
-
-    public function test_bva_inquiry_message_exact_5000_chars_passes_validation(): void
-    {
-        $message = str_repeat('M', 5000);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'message' => $message,
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['message' => $message]);
-    }
-
-    public function test_bva_inquiry_message_5001_chars_fails_validation(): void
-    {
-        $message = str_repeat('M', 5001);
-        $response = $this->post('/inquiries', [
-            'name' => 'Alexander Hayes',
-            'email' => 'alex@hayes.com',
-            'message' => $message,
-        ]);
-        $response->assertSessionHasErrors(['message']);
-    }
-
-    public function test_bva_inquiry_omitting_optional_fields_stores_nulls(): void
-    {
-        $response = $this->post('/inquiries', [
-            'name' => 'Minima Client',
-            'email' => 'minima@studiokode.design',
-            'message' => 'Minimal brief inquiry.',
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', [
-            'name' => 'Minima Client',
-            'email' => 'minima@studiokode.design',
-            'phone' => null,
-            'site_location' => null,
-            'estimated_area' => null,
-            'budget_range' => null,
-            'status' => 'new',
-        ]);
-    }
-
-    public function test_bva_inquiry_xss_message_stored_without_executing(): void
-    {
-        $xss = '<script>alert("xss injection")</script>';
-        $response = $this->post('/inquiries', [
-            'name' => 'Security Auditor',
-            'email' => 'sec@audit.org',
-            'message' => $xss,
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['message' => $xss]);
-    }
-
-    public function test_bva_inquiry_utf8_multibyte_and_emoji_stored_correctly(): void
-    {
-        $multibyte = '京都の庭園デザイン相談 🌿 石庭と苔';
-        $response = $this->post('/inquiries', [
-            'name' => 'Tanaka Kenji',
-            'email' => 'kenji@kyoto-gardens.jp',
-            'message' => $multibyte,
-        ]);
-        $response->assertRedirect();
-        $this->assertDatabaseHas('inquiries', ['message' => $multibyte]);
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Component & Data Edge Cases (8 tests)
+    | Retained Component, Data, Auth & 404 Edge Cases (7 tests)
     |--------------------------------------------------------------------------
     */
 
@@ -627,10 +350,9 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     public function test_bva_project_show_handles_fewer_than_3_related_projects(): void
     {
-        // Purge existing projects and create exactly 2 published projects
         Project::query()->delete();
         $p1 = Project::factory()->create(['title' => 'Solo Sanctuary One', 'slug' => 'solo-one', 'published_at' => now()]);
-        $p2 = Project::factory()->create(['title' => 'Solo Sanctuary Two', 'slug' => 'solo-two', 'published_at' => now()]);
+        Project::factory()->create(['title' => 'Solo Sanctuary Two', 'slug' => 'solo-two', 'published_at' => now()]);
 
         $response = $this->get('/projects/' . $p1->slug);
         $response->assertStatus(200);
@@ -654,9 +376,8 @@ class Tier2BoundaryCornerTest extends E2ETestCase
 
     public function test_bva_home_page_handles_zero_featured_projects_fallback(): void
     {
-        // Clear featured flag on all projects
         Project::query()->update(['is_featured' => false]);
-        \Illuminate\Support\Facades\Cache::flush();
+        Cache::flush();
 
         $response = $this->get('/');
         $response->assertStatus(200);
@@ -666,29 +387,493 @@ class Tier2BoundaryCornerTest extends E2ETestCase
         );
     }
 
-    public function test_bva_contact_endpoint_route_alias_post_contact_succeeds(): void
-    {
-        $payload = [
-            'name' => 'Alias Route Tester',
-            'email' => 'alias@studiokode.design',
-            'message' => 'Testing route alias /contact for inquiries.',
-        ];
-
-        $response = $this->post('/contact', $payload);
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
-        $this->assertDatabaseHas('inquiries', ['email' => 'alias@studiokode.design']);
-    }
-
     public function test_bva_unauthenticated_admin_routes_redirect_to_login(): void
     {
-        $response = $this->get('/admin');
-        $response->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
     public function test_bva_non_existent_http_route_returns_404(): void
     {
-        $response = $this->get('/totally-unknown-arbitrary-url');
-        $response->assertStatus(404);
+        $this->get('/totally-unknown-arbitrary-url')->assertStatus(404);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 1 Boundaries: Brand Palette & Token Strictness (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f1_tailwind_and_css_reject_all_legacy_hex_codes(): void
+    {
+        $this->assertUsesOnlyFourBrandColors(file_get_contents(base_path('tailwind.config.js')), 'tailwind.config.js');
+        $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('css/app.css')), 'resources/css/app.css');
+        $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('views/app.blade.php')), 'resources/views/app.blade.php');
+    }
+
+    public function test_t2_f1_tailwind_rejects_non_brand_color_utility_families(): void
+    {
+        $tailwind = file_get_contents(base_path('tailwind.config.js'));
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        foreach (['obsidian', 'moss', 'studio', 'emerald', 'rose', 'stone', 'amber', 'teal'] as $bannedFamily) {
+            $this->assertDoesNotMatchRegularExpression("/\b{$bannedFamily}\b/i", $tailwind, "tailwind.config.js must not define {$bannedFamily}");
+            $this->assertDoesNotMatchRegularExpression("/\b{$bannedFamily}\b/i", $css, "app.css must not define {$bannedFamily}");
+        }
+    }
+
+    public function test_t2_f1_css_glass_and_surface_tints_stay_within_opacity_bounds(): void
+    {
+        $jsxFiles = $this->allJsxFiles();
+        $this->assertNotEmpty($jsxFiles);
+
+        $files = [
+            'resources/css/app.css' => file_get_contents(resource_path('css/app.css')),
+        ];
+        foreach ($jsxFiles as $path) {
+            $files[$path] = file_get_contents($path);
+        }
+
+        foreach ($files as $label => $content) {
+            $this->assertUsesOnlyFourBrandColors($content, $label);
+            if (preg_match_all('/rgba\(\s*34\s*,\s*79\s*,\s*16\s*,\s*([0-9.]+)\s*\)/', $content, $matches)) {
+                foreach ($matches[1] as $alphaStr) {
+                    $alpha = (float) $alphaStr;
+                    $this->assertGreaterThanOrEqual(0.12, $alpha, "[{$label}] Surface tint alpha {$alphaStr} below 0.12 minimum");
+                    $this->assertLessThanOrEqual(0.20, $alpha, "[{$label}] Surface tint alpha {$alphaStr} exceeds 0.20 maximum");
+                }
+            }
+        }
+    }
+
+    public function test_t2_f1_body_and_placeholder_opacity_stays_within_65_to_75_percent(): void
+    {
+        $jsxFiles = $this->allJsxFiles();
+        $this->assertNotEmpty($jsxFiles);
+
+        foreach ($jsxFiles as $file) {
+            $content = file_get_contents($file);
+            $this->assertStringNotContainsString('placeholder:text-[#A8B0A6]', $content, $file);
+            if (preg_match_all('/placeholder:text-(?:\[#EAFFD0\]|ivory)\/(\d{1,3})/i', $content, $matches)) {
+                foreach ($matches[1] as $pctStr) {
+                    $pct = (int) $pctStr;
+                    $this->assertGreaterThanOrEqual(65, $pct, "[{$file}] Placeholder opacity /{$pct} below 65% legibility floor");
+                    $this->assertLessThanOrEqual(75, $pct, "[{$file}] Placeholder opacity /{$pct} exceeds 75% ceiling");
+                }
+            }
+            if (preg_match_all('/<(?:p|li|blockquote|figcaption)\b[^>]*\btext-(?:\[#EAFFD0\]|ivory)\/(\d{1,3})\b/i', $content, $proseMatches)) {
+                foreach ($proseMatches[1] as $pctStr) {
+                    $pct = (int) $pctStr;
+                    $this->assertGreaterThanOrEqual(65, $pct, "[{$file}] Body/prose opacity /{$pct} below 65% legibility floor");
+                    $this->assertLessThanOrEqual(75, $pct, "[{$file}] Body/prose opacity /{$pct} exceeds 75% ceiling");
+                }
+            }
+        }
+    }
+
+    public function test_t2_f1_divider_and_border_opacity_stays_within_10_to_20_percent(): void
+    {
+        $jsxFiles = $this->allJsxFiles();
+        $this->assertNotEmpty($jsxFiles);
+
+        foreach ($jsxFiles as $file) {
+            $content = file_get_contents($file);
+            $this->assertDoesNotMatchRegularExpression('/\b(?:border|divide)-white\//', $content, "[{$file}] Must not use border-white/* or divide-white/*");
+            if (preg_match_all('/(?<![a-z]:)\b(?:border|border-[trblxy]|divide-[xy])-(?:\[#EAFFD0\]|ivory)\/(\d{1,3})/i', $content, $matches)) {
+                foreach ($matches[1] as $pctStr) {
+                    $pct = (int) $pctStr;
+                    $this->assertGreaterThanOrEqual(10, $pct, "[{$file}] Ivory border/divider opacity /{$pct} below 10%");
+                    $this->assertLessThanOrEqual(20, $pct, "[{$file}] Ivory border/divider opacity /{$pct} exceeds 20%");
+                }
+            }
+        }
+    }
+
+    public function test_t2_f1_blade_skeleton_and_meta_contain_zero_fallback_light_or_legacy_colors(): void
+    {
+        $blade = file_get_contents(resource_path('views/app.blade.php'));
+        $this->assertUsesOnlyFourBrandColors($blade, 'resources/views/app.blade.php');
+        $this->assertStringContainsString('<meta name="theme-color" content="#0D0D0D">', $blade);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 2 Boundaries: Layout, Nav & UI Primitives (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f2_public_layout_and_nav_contain_zero_disallowed_tailwind_color_classes(): void
+    {
+        foreach ([
+            'Layouts/PublicLayout.jsx',
+            'Components/Navigation/Navbar.jsx',
+            'Components/Navigation/MobileMenu.jsx',
+            'Components/Navigation/Footer.jsx',
+        ] as $file) {
+            $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('js/' . $file)), $file);
+        }
+    }
+
+    public function test_t2_f2_ui_primitives_contain_zero_disallowed_tailwind_color_classes(): void
+    {
+        foreach ([
+            'Components/UI/Button.jsx',
+            'Components/UI/Badge.jsx',
+            'Components/UI/Input.jsx',
+            'Components/UI/Modal.jsx',
+            'Components/UI/LoadingScreen.jsx',
+        ] as $file) {
+            $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('js/' . $file)), $file);
+        }
+    }
+
+    public function test_t2_f2_primary_button_enforces_exact_pill_border_transition_contract(): void
+    {
+        $button = file_get_contents(resource_path('js/Components/UI/Button.jsx'));
+
+        $this->assertStringContainsString('rounded-full', $button);
+        $this->assertStringContainsString('duration-300', $button);
+        $this->assertStringContainsString('ease-out', $button);
+        $this->assertTrue(
+            str_contains($button, 'bg-[#224F10]') || str_contains($button, 'bg-forest'),
+            'Primary button must use #224F10 / bg-forest'
+        );
+        $this->assertTrue(
+            str_contains($button, 'border-[#B0E454]/40') || str_contains($button, 'border-lime/40'),
+            'Primary button must use 1px #B0E454/40 border'
+        );
+        $this->assertTrue(
+            str_contains($button, 'text-[#EAFFD0]') || str_contains($button, 'text-ivory'),
+            'Primary button must use #EAFFD0 / text-ivory text'
+        );
+    }
+
+    public function test_t2_f2_ssr_button_and_badge_unknown_variants_fallback_within_four_colors(): void
+    {
+        $this->assertNodeE2ESuitePasses('components-bva-controls');
+    }
+
+    public function test_t2_f2_modal_closed_and_null_title_boundaries_under_ssr(): void
+    {
+        $this->assertNodeE2ESuitePasses('components-bva-modal');
+    }
+
+    public function test_t2_f2_project_card_null_and_minimal_props_boundaries_under_ssr(): void
+    {
+        $this->assertNodeE2ESuitePasses('components-bva-card');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 3 Boundaries: Public Pages Palette & Anti-Slop (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f3_public_pages_contain_zero_legacy_hex_or_disallowed_color_classes(): void
+    {
+        foreach ([
+            'Pages/Home/Index.jsx',
+            'Pages/Projects/Index.jsx',
+            'Pages/Projects/Show.jsx',
+            'Pages/Studio/Index.jsx',
+        ] as $file) {
+            $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('js/' . $file)), $file);
+        }
+    }
+
+    public function test_t2_f3_public_pages_contain_zero_anti_slop_explore_or_seamless_copy(): void
+    {
+        foreach ([
+            'Pages/Home/Index.jsx',
+            'Pages/Projects/Index.jsx',
+            'Pages/Projects/Show.jsx',
+            'Pages/Studio/Index.jsx',
+            'Components/Navigation/Navbar.jsx',
+            'Components/Navigation/Footer.jsx',
+        ] as $file) {
+            $content = file_get_contents(resource_path('js/' . $file));
+            $this->assertDoesNotMatchRegularExpression(
+                '/\bExplore\s+(?:Sanctuaries|Works|Portfolio|Projects)\b|\bExploration\b/i',
+                $content,
+                "[{$file}] Must not contain generic Explore/Exploration CTA copy"
+            );
+            $this->assertDoesNotMatchRegularExpression(
+                '/\bseamless(?:ly)?\b/i',
+                $content,
+                "[{$file}] Must not contain AI-slop word 'seamless'"
+            );
+        }
+    }
+
+    public function test_t2_f3_public_pages_omit_font_mono_prose_and_excess_backdrop_blur(): void
+    {
+        foreach ([
+            'Pages/Home/Index.jsx',
+            'Pages/Projects/Index.jsx',
+            'Pages/Projects/Show.jsx',
+            'Pages/Studio/Index.jsx',
+            'Pages/Contact/Index.jsx',
+        ] as $file) {
+            $content = file_get_contents(resource_path('js/' . $file));
+            $this->assertDoesNotMatchRegularExpression('/\bfont-mono\b/', $content, "[{$file}] Must not use font-mono prose/eyebrows");
+            $this->assertStringNotContainsString('backdrop-blur', $content, "[{$file}] Must avoid excess backdrop-blur on cards");
+        }
+    }
+
+    public function test_t2_f3_projects_filter_xss_and_array_query_params_return_safe_200(): void
+    {
+        $response = $this->get('/projects?search[]=foo&category[]=design&sort[]=oldest');
+        $response->assertStatus(200);
+        $response->assertInertia(fn (Assert $page) => $page->component('Projects/Index'));
+    }
+
+    public function test_t2_f3_unpublished_and_future_projects_excluded_from_public_show_and_index(): void
+    {
+        $publishedCount = Project::published()->count();
+
+        $draft = Project::factory()->create([
+            'title' => 'Draft Confidential Garden',
+            'slug' => 'draft-confidential-garden',
+            'published_at' => null,
+        ]);
+        $future = Project::factory()->create([
+            'title' => 'Future Scheduled Garden',
+            'slug' => 'future-scheduled-garden',
+            'published_at' => now()->addWeek(),
+        ]);
+
+        $indexResponse = $this->get('/projects');
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertInertia(fn (Assert $page) => $page
+            ->component('Projects/Index')
+            ->where('totalCount', $publishedCount)
+            ->has('projects', $publishedCount)
+            ->has('projects', fn (Assert $list) => $list
+                ->each(fn (Assert $item) => $item
+                    ->where('slug', fn ($slug) => !in_array($slug, [$draft->slug, $future->slug], true))
+                    ->etc()
+                )
+            )
+        );
+
+        $this->get('/projects/' . $draft->slug)->assertStatus(404);
+        $this->get('/projects/' . $future->slug)->assertStatus(404);
+    }
+
+    public function test_t2_f3_projects_show_null_masterplan_and_null_client_render_safely(): void
+    {
+        $project = Project::factory()->create([
+            'title' => 'Minimalist Courtyard',
+            'slug' => 'minimalist-courtyard-nulls',
+            'client' => null,
+            'excerpt' => null,
+            'masterplan_image' => null,
+            'published_at' => now(),
+        ]);
+
+        $response = $this->get('/projects/' . $project->slug);
+        $response->assertStatus(200);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Projects/Show')
+            ->where('project.client', null)
+            ->where('project.masterplan_image', null)
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 4 Boundaries: Compose Validation & FormSubmit Failures (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f4_node_rejects_empty_and_whitespace_only_from_subject_message(): void
+    {
+        $this->assertNodeE2ESuitePasses('formsubmit-validation-empty');
+    }
+
+    public function test_t2_f4_node_rejects_invalid_email_formats_for_from_field(): void
+    {
+        $this->assertNodeE2ESuitePasses('formsubmit-validation-email');
+    }
+
+    public function test_t2_f4_node_handles_long_and_unicode_multibyte_compose_payloads(): void
+    {
+        $this->assertNodeE2ESuitePasses('formsubmit-unicode-long');
+    }
+
+    public function test_t2_f4_node_handles_formsubmit_http_500_and_422_responses(): void
+    {
+        $this->assertNodeE2ESuitePasses('formsubmit-http-error');
+    }
+
+    public function test_t2_f4_node_handles_formsubmit_ok_200_with_success_false_or_network_error(): void
+    {
+        $this->assertNodeE2ESuitePasses('formsubmit-network-error');
+    }
+
+    public function test_t2_f4_contact_compose_form_retains_values_on_error_and_locks_readonly_to(): void
+    {
+        $contactJsx = file_get_contents(resource_path('js/Pages/Contact/Index.jsx'));
+
+        $this->assertStringContainsString('kodelandscapestudio@gmail.com', $contactJsx);
+        $this->assertMatchesRegularExpression('/\breadOnly\b|\bdisabled\b/', $contactJsx, 'To field must be readOnly or disabled');
+        $this->assertStringContainsString('sendComposeMessage', $contactJsx);
+        $this->assertUsesOnlyFourBrandColors($contactJsx, 'Pages/Contact/Index.jsx');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 5 Boundaries: Admin Panel Validation, Auth & Palette (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f5_admin_pages_contain_zero_legacy_hex_or_disallowed_color_classes(): void
+    {
+        foreach ([
+            'Layouts/AdminLayout.jsx',
+            'Pages/Admin/Auth/Login.jsx',
+            'Pages/Admin/Dashboard/Index.jsx',
+            'Pages/Admin/Profile/Edit.jsx',
+            'Pages/Admin/Projects/Index.jsx',
+            'Pages/Admin/Projects/Create.jsx',
+            'Pages/Admin/Projects/Edit.jsx',
+            'Pages/Admin/Projects/Gallery.jsx',
+            'Components/Admin/ProjectGalleryManager.jsx',
+        ] as $file) {
+            $this->assertUsesOnlyFourBrandColors(file_get_contents(resource_path('js/' . $file)), $file);
+        }
+    }
+
+    public function test_t2_f5_admin_login_invalid_and_empty_credentials_rejected_with_errors(): void
+    {
+        $this->post('/admin/login', [])->assertSessionHasErrors(['email', 'password']);
+        $this->assertGuest();
+
+        $this->post('/admin/login', [
+            'email' => $this->adminUser->email,
+            'password' => 'wrong-password-123',
+        ])->assertSessionHasErrors();
+        $this->assertGuest();
+    }
+
+    public function test_t2_f5_admin_project_store_validation_boundaries(): void
+    {
+        $this->actingAs($this->adminUser)
+            ->post('/admin/projects', [])
+            ->assertSessionHasErrors(['title', 'description', 'location', 'year', 'area_size']);
+
+        $this->actingAs($this->adminUser)
+            ->post('/admin/projects', [
+                'title' => 'Invalid Year Project',
+                'description' => 'Desc',
+                'location' => 'Bali',
+                'year' => 1800,
+                'area_size' => '200 m²',
+                'category' => 'Invalid Category',
+            ])
+            ->assertSessionHasErrors(['year', 'category']);
+    }
+
+    public function test_t2_f5_admin_project_duplicate_slug_and_oversized_fields_rejected(): void
+    {
+        $existing = Project::firstOrFail();
+
+        $this->actingAs($this->adminUser)
+            ->post('/admin/projects', [
+                'title' => str_repeat('T', 256),
+                'slug' => $existing->slug,
+                'description' => 'Description',
+                'location' => 'Kyoto',
+                'year' => 2025,
+                'area_size' => '300 m²',
+            ])
+            ->assertSessionHasErrors(['title', 'slug']);
+    }
+
+    public function test_t2_f5_admin_profile_wrong_current_password_rejected(): void
+    {
+        $this->actingAs($this->adminUser)
+            ->put('/admin/profile/password', [
+                'current_password' => 'definitely-wrong',
+                'password' => 'short',
+                'password_confirmation' => 'mismatch',
+            ])
+            ->assertSessionHasErrors(['current_password', 'password']);
+    }
+
+    public function test_t2_f5_unauthenticated_post_put_delete_admin_endpoints_redirect_to_login(): void
+    {
+        $project = Project::firstOrFail();
+
+        $this->post('/admin/projects', ['title' => 'Unauthorized'])->assertRedirect('/admin/login');
+        $this->put('/admin/profile', ['name' => 'Hacker'])->assertRedirect('/admin/login');
+        $this->delete('/admin/projects/' . $project->id)->assertRedirect('/admin/login');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Feature 6 Boundaries: Legacy Route & Schema Rejections (6 tests)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_t2_f6_all_http_methods_on_legacy_inquiries_route_rejected(): void
+    {
+        foreach (['get', 'post', 'put', 'patch', 'delete'] as $method) {
+            $res = $this->{$method}('/inquiries');
+            $this->assertContains($res->status(), [404, 405], "Method {$method} /inquiries must be rejected with 404/405");
+        }
+
+        $resId = $this->get('/inquiries/1');
+        $this->assertContains($resId->status(), [404, 405]);
+    }
+
+    public function test_t2_f6_non_get_methods_on_contact_route_rejected(): void
+    {
+        $this->get('/contact')->assertStatus(200);
+
+        foreach (['post', 'put', 'patch', 'delete'] as $method) {
+            $res = $this->{$method}('/contact', [
+                'email' => 'test@example.com',
+                'message' => 'Should not hit backend',
+            ]);
+            $this->assertContains($res->status(), [404, 405], "Method {$method} /contact must be rejected");
+        }
+    }
+
+    public function test_t2_f6_all_methods_on_admin_inquiries_routes_rejected_when_authenticated(): void
+    {
+        foreach (['get', 'post', 'put', 'patch', 'delete'] as $method) {
+            $res = $this->actingAs($this->adminUser)->{$method}('/admin/inquiries');
+            $this->assertContains($res->status(), [404, 405], "Authenticated {$method} /admin/inquiries must return 404/405");
+
+            $resItem = $this->actingAs($this->adminUser)->{$method}('/admin/inquiries/1');
+            $this->assertContains($resItem->status(), [404, 405], "Authenticated {$method} /admin/inquiries/1 must return 404/405");
+        }
+    }
+
+    public function test_t2_f6_all_methods_on_admin_inquiries_routes_rejected_when_guest(): void
+    {
+        $res = $this->get('/admin/inquiries');
+        $this->assertContains($res->status(), [404, 405], 'Guest GET /admin/inquiries must return 404 (route deleted, not redirected)');
+    }
+
+    public function test_t2_f6_artisan_migrate_status_and_code_contain_zero_inquiries_migration(): void
+    {
+        $this->assertFalse(Schema::hasTable('inquiries'));
+        $this->assertCount(0, glob(database_path('migrations/*inquiries*.php')) ?: []);
+
+        $routesWeb = file_get_contents(base_path('routes/web.php'));
+        $this->assertStringNotContainsString('inquiries', $routesWeb);
+    }
+
+    public function test_t2_f6_admin_dashboard_ignores_legacy_inquiry_query_params(): void
+    {
+        $response = $this->actingAs($this->adminUser)->get('/admin?status=baru');
+        $response->assertStatus(200);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard/Index')
+            ->has('metrics.total_projects')
+            ->missing('metrics.total_inquiries')
+            ->missing('recent_inquiries')
+        );
     }
 }

@@ -47,22 +47,24 @@ export default function Navbar() {
         return () => document.removeEventListener('pointerdown', handlePointerDown);
     }, [mobileOpen]);
 
-    const navItems = [  
+    const navItems = [
         { name: 'Projects', href: '/projects' },
         { name: 'Studio', href: '/studio' },
         { name: 'Contact', href: '/contact' },
     ];
 
     const isActive = (path) => {
-        const pathname = (url || '').split('?')[0];
+        const pathname = (url || '').split('?')[0].split('#')[0];
         if (path === '/') return pathname === '/';
         return pathname.startsWith(path);
     };
 
     const activeCategory = (() => {
         if (!url) return null;
-        const [pathname, search] = url.split('?');
+        const [rawPath, rawSearch] = url.split('?');
+        const pathname = rawPath.split('#')[0];
         if (pathname !== '/projects') return null;
+        const search = (rawSearch || '').split('#')[0];
         if (!search) return 'all';
         const params = new URLSearchParams(search);
         const cat = (params.get('category') || '').toLowerCase().trim();
@@ -74,27 +76,25 @@ export default function Navbar() {
     return (
         <header
             ref={headerRef}
-            className={`fixed top-0 inset-x-0 z-40 pointer-events-none flex flex-col items-center transition-all duration-300 ease-in-out ${
-                scrolled
-                    ? 'pt-2 sm:pt-3.5 px-3 sm:px-6'
-                    : 'pt-0 px-0'
-            }`}
+            className={`fixed top-0 inset-x-0 z-40 pointer-events-none flex flex-col items-center transition-all duration-300 ease-out ${scrolled
+                ? 'pt-2 sm:pt-3.5 px-3 sm:px-6'
+                : 'pt-0 px-0'
+                }`}
         >
             {/* Docked top navbar when at top, morphs into floating glassmorphic pill when scrolled */}
             <nav
                 aria-label="Main Navigation"
-                className={`pointer-events-auto w-full transition-all duration-300 ease-in-out backdrop-blur-xl sm:backdrop-blur-2xl ${
-                    scrolled
-                        ? 'max-w-4xl h-10 sm:h-11 px-3 sm:px-5 rounded-full bg-jet/75 bg-[#0D0D0D]/75 bg-[#0B0E0C]/75 shadow-[0_16px_36px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.15)] border border-white/10 border-forest/40'
-                        : 'max-w-full h-14 sm:h-16 px-4 sm:px-6 lg:px-8 rounded-none bg-jet/75 bg-[#0D0D0D]/75 bg-[#0B0E0C]/75 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] border-b border-white/10'
-                }`}
+                className={`pointer-events-auto w-full transition-all duration-300 ease-out backdrop-blur-xl sm:backdrop-blur-2xl ${scrolled
+                    ? 'max-w-4xl h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-[#0D0D0D]/80 border border-[#EAFFD0]/15'
+                    : 'max-w-full h-14 sm:h-16 px-4 sm:px-6 lg:px-8 rounded-none bg-[#0D0D0D]/75 border-b border-[#EAFFD0]/15'
+                    }`}
             >
                 <div className="w-full max-w-7xl mx-auto h-full flex items-center justify-between">
                     {/* Left Section: Brand Logo (Standalone Emblem) + Subtle Divider */}
                     <div className="flex items-center">
                         <Link
                             href="/"
-                            className="group flex items-center focus:outline-none"
+                            className="group flex items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                             aria-label="StudioKode Home"
                         >
                             {/* Official StudioKode brand emblem with organic topographic contours */}
@@ -103,7 +103,7 @@ export default function Navbar() {
                                 <img
                                     src="/assets/logo/kode-logo.png"
                                     alt="StudioKode Logo"
-                                    className="h-6 sm:h-7 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(176,228,84,0.45)] drop-shadow-[0_0_8px_rgba(176,228,84,0.2)] flex-shrink-0"
+                                    className="h-6 sm:h-7 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105 flex-shrink-0"
                                     width="1024"
                                     height="409"
                                     loading="eager"
@@ -113,7 +113,7 @@ export default function Navbar() {
 
                         {/* Subtle Vertical Divider */}
                         <div
-                            className="hidden md:block h-3.5 w-px bg-white/20 ml-3.5 mr-2 lg:ml-4 lg:mr-3"
+                            className="hidden md:block h-3.5 w-px bg-[#EAFFD0]/20 ml-3.5 mr-2 lg:ml-4 lg:mr-3"
                             aria-hidden="true"
                         />
                     </div>
@@ -128,70 +128,63 @@ export default function Navbar() {
                                         <Link
                                             href={item.href}
                                             aria-haspopup="true"
-                                            className={`relative py-1 transition-colors duration-200 inline-flex items-center gap-1 ${
-                                                active
-                                                    ? 'text-white font-semibold'
-                                                    : 'text-[#C5C8C0] hover:text-white'
-                                            }`}
+                                            className={`relative py-1 px-1 rounded-full transition-colors duration-300 ease-out inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${active
+                                                ? 'text-[#EAFFD0] font-semibold'
+                                                : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0]'
+                                                }`}
                                         >
                                             <span>{item.name}</span>
-                                            <ChevronDown className="w-3 h-3 text-[#A8B0A6]/60 group-hover:text-lime group-focus-within:text-lime group-hover:text-emerald-400 group-focus-within:text-emerald-400 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180" />
+                                            <ChevronDown className="w-3 h-3 text-[#EAFFD0]/65 group-hover:text-[#B0E454] group-focus-within:text-[#B0E454] transition-transform duration-300 ease-out group-hover:rotate-180 group-focus-within:rotate-180" />
                                             {active && (
-                                                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-lime bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(176,228,84,0.65)] shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                                                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#B0E454] rounded-full" />
                                             )}
                                         </Link>
 
                                         {/* Dropdown Flyout Card */}
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-all duration-200 z-50">
-                                            <div className="w-64 p-2 rounded-2xl bg-jet-surface/95 bg-[#0D0D0D]/95 bg-[#0E1310]/95 backdrop-blur-xl border border-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.8),0_0_0_1px_rgba(34,79,16,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] space-y-1">
+                                        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-all duration-300 ease-out z-50">
+                                            <div className="w-64 p-2.5 rounded-2xl bg-[#0D0D0D] border border-[#EAFFD0]/15 space-y-1">
                                                 <Link
                                                     href="/projects"
-                                                    className={`flex flex-col p-2.5 rounded-xl transition-colors group/item ${
-                                                        activeCategory === 'all'
-                                                            ? 'bg-forest/30 bg-white/10 text-lime text-emerald-300'
-                                                            : 'hover:bg-white/5'
-                                                    }`}
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'all'
+                                                        ? 'bg-[#224F10]/20 text-[#B0E454]'
+                                                        : 'hover:bg-[#224F10]/15'
+                                                        }`}
                                                 >
-                                                    <span className={`text-xs font-semibold ${
-                                                        activeCategory === 'all' ? 'text-lime text-emerald-300' : 'text-ivory text-[#F4F6F0]'
-                                                    } group-hover/item:text-lime group-hover/item:text-emerald-300`}>
+                                                    <span className={`text-xs font-semibold ${activeCategory === 'all' ? 'text-[#B0E454]' : 'text-[#EAFFD0]'
+                                                        } group-hover/item:text-[#B0E454] transition-colors duration-300 ease-out`}>
                                                         All Works
                                                     </span>
-                                                    <span className="text-[11px] text-[#A8B0A6]/70 mt-0.5 font-light">
+                                                    <span className="text-[11px] text-[#EAFFD0]/70 mt-0.5 font-light">
                                                         Complete landscape portfolio
                                                     </span>
                                                 </Link>
                                                 <Link
                                                     href="/projects?category=design"
-                                                    className={`flex flex-col p-2.5 rounded-xl transition-colors group/item ${
-                                                        activeCategory === 'design'
-                                                            ? 'bg-forest/30 bg-white/10 text-lime text-emerald-300'
-                                                            : 'hover:bg-white/5'
-                                                    }`}
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'design'
+                                                        ? 'bg-[#224F10]/20 text-[#B0E454]'
+                                                        : 'hover:bg-[#224F10]/15'
+                                                        }`}
                                                 >
-                                                    <span className={`text-xs font-semibold ${
-                                                        activeCategory === 'design' ? 'text-lime text-emerald-300' : 'text-ivory text-[#F4F6F0]'
-                                                    } group-hover/item:text-lime group-hover/item:text-emerald-300`}>
+                                                    <span className={`text-xs font-semibold ${activeCategory === 'design' ? 'text-[#B0E454]' : 'text-[#EAFFD0]'
+                                                        } group-hover/item:text-[#B0E454] transition-colors duration-300 ease-out`}>
                                                         Project Design
                                                     </span>
-                                                    <span className="text-[11px] text-[#A8B0A6]/70 mt-0.5 font-light">
+                                                    <span className="text-[11px] text-[#EAFFD0]/70 mt-0.5 font-light">
                                                         Garden concept &amp; spatial masterplans
                                                     </span>
                                                 </Link>
                                                 <Link
                                                     href="/projects?category=construction"
-                                                    className={`flex flex-col p-2.5 rounded-xl transition-colors group/item ${
-                                                        activeCategory === 'construction'
-                                                            ? 'bg-forest/30 bg-white/10 text-lime text-emerald-300'
-                                                            : 'hover:bg-white/5'
-                                                    }`}
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'construction'
+                                                        ? 'bg-[#224F10]/20 text-[#B0E454]'
+                                                        : 'hover:bg-[#224F10]/15'
+                                                        }`}
                                                 >
-                                                    <span className={`text-xs font-semibold ${
-                                                        activeCategory === 'construction' ? 'text-lime text-emerald-300' : 'text-ivory text-[#F4F6F0]'
-                                                    } group-hover/item:text-lime group-hover/item:text-emerald-300`}>
+                                                    <span className={`text-xs font-semibold ${activeCategory === 'construction' ? 'text-[#B0E454]' : 'text-[#EAFFD0]'
+                                                        } group-hover/item:text-[#B0E454] transition-colors duration-300 ease-out`}>
                                                         Project Construction
                                                     </span>
-                                                    <span className="text-[11px] text-[#A8B0A6]/70 mt-0.5 font-light">
+                                                    <span className="text-[11px] text-[#EAFFD0]/70 mt-0.5 font-light">
                                                         Living landscape build &amp; stone craft
                                                     </span>
                                                 </Link>
@@ -204,15 +197,14 @@ export default function Navbar() {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`relative py-0.5 transition-colors duration-200 ${
-                                        active
-                                            ? 'text-white font-semibold'
-                                            : 'text-[#C5C8C0] hover:text-white'
-                                    }`}
+                                    className={`relative py-0.5 px-1 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${active
+                                        ? 'text-[#EAFFD0] font-semibold'
+                                        : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0]'
+                                        }`}
                                 >
                                     {item.name}
                                     {active && (
-                                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-lime bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(176,228,84,0.65)] shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#B0E454] rounded-full" />
                                     )}
                                 </Link>
                             );
@@ -220,12 +212,12 @@ export default function Navbar() {
                     </div>
 
                     {/* Right Section: Solid Pill CTA Button & Mobile Trigger */}
-                    <div className="flex items-center space-x-1.5 sm:space-x-2">
+                    <div className="flex items-center space-x-2">
                         {/* Desktop Solid Pill CTA */}
                         <div className="hidden md:flex items-center">
                             <Link
                                 href="/contact"
-                                className="px-3.5 sm:px-4 py-1.5 rounded-full bg-forest bg-[#1C3024] text-ivory text-[#F4F6F0] text-xs font-semibold border border-forest-light/60 border-emerald-500/30 hover:bg-lime hover:text-jet hover:border-lime hover:shadow-[0_0_15px_rgba(176,228,84,0.4)] transition-all duration-200 active:scale-[0.98] shadow-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-xs"
+                                className="px-4 sm:px-5 py-2 rounded-full bg-[#224F10] text-[#EAFFD0] text-xs font-semibold border border-[#B0E454]/40 hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 Konsultasi
                             </Link>
@@ -237,7 +229,7 @@ export default function Navbar() {
                             onClick={() => setMobileOpen(!mobileOpen)}
                             aria-expanded={mobileOpen}
                             aria-controls="mobile-navigation"
-                            className="md:hidden p-1.5 text-ivory text-[#F4F6F0] hover:text-lime hover:text-emerald-400 hover:bg-white/10 rounded-full transition-colors focus:outline-none"
+                            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0] hover:text-[#B0E454] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             aria-label="Toggle navigation menu"
                         >
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}

@@ -34,29 +34,32 @@ export default function Modal({
         <AnimatePresence>
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0B0E0C]/90 bg-[#0D0D0D]/90 backdrop-blur-md"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0D0D0D]/90 backdrop-blur-md"
                     onClick={onClose}
                 >
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.96 }}
+                        role="dialog"
+                        aria-modal="true"
+                        initial={{ opacity: 0, scale: 0.97 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.25 }}
-                        className={`relative w-full ${maxWidth} bg-[#0E1310]/95 bg-[#0D0D0D]/95 backdrop-blur-xl text-[#F4F2ED] text-[#EAFFD0] overflow-hidden shadow-2xl shadow-black/80 shadow-[inset_0_1px_0_rgba(176,228,84,0.1)] border border-white/15`}
+                        exit={{ opacity: 0, scale: 0.97 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        className={`relative w-full ${maxWidth} rounded-3xl bg-[#0D0D0D] text-[#EAFFD0] overflow-hidden border border-[#EAFFD0]/15`}
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header bar */}
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-[#EAFFD0]/15">
                             {title ? (
-                                <h3 className="font-serif text-xl tracking-tight text-[#F4F2ED] text-[#EAFFD0] truncate pr-4">
+                                <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] truncate pr-4">
                                     {title}
                                 </h3>
                             ) : (
                                 <div />
                             )}
                             <button
+                                type="button"
                                 onClick={onClose}
-                                className="p-1.5 text-[#A8B0A6]/70 hover:text-[#B0E454] hover:text-[#F4F2ED] hover:bg-[#224F10]/40 rounded-full transition-colors focus:outline-none focus:ring-1 focus:ring-[#B0E454]"
+                                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 aria-label="Close modal"
                             >
                                 <X className="w-5 h-5" />
@@ -64,7 +67,7 @@ export default function Modal({
                         </div>
 
                         {/* Content */}
-                        <div className="p-6">{children}</div>
+                        <div className="p-6 sm:p-8">{children}</div>
                     </motion.div>
                 </div>
             )}

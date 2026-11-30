@@ -45,12 +45,12 @@ async function runMilestone4AdversarialStress() {
             'app.blade.php declares responsive viewport meta tag'
         );
         assert(
-            appBlade.includes('<meta name="theme-color" content="#0B0E0C">'),
-            'app.blade.php declares obsidian dark meta theme-color (#0B0E0C)'
+            appBlade.includes('<meta name="theme-color" content="#0D0D0D">'),
+            'app.blade.php declares Jet Black meta theme-color (#0D0D0D)'
         );
         assert(
-            appBlade.includes('bg-[#0B0E0C]') && appBlade.includes('text-[#F4F6F0]'),
-            'app.blade.php configures base dark obsidian background & high-contrast text'
+            appBlade.includes('bg-[#0D0D0D]') && appBlade.includes('text-[#EAFFD0]'),
+            'app.blade.php configures base Jet Black background & Soft Ivory text'
         );
 
         // ===================================================================
@@ -60,7 +60,6 @@ async function runMilestone4AdversarialStress() {
         const adminTableFiles = [
             'resources/js/Pages/Admin/Dashboard/Index.jsx',
             'resources/js/Pages/Admin/Projects/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Index.jsx',
         ];
 
         for (const file of adminTableFiles) {
@@ -168,8 +167,7 @@ async function runMilestone4AdversarialStress() {
             'resources/js/Pages/Admin/Projects/Index.jsx',
             'resources/js/Pages/Admin/Projects/Create.jsx',
             'resources/js/Pages/Admin/Projects/Edit.jsx',
-            'resources/js/Pages/Admin/Inquiries/Index.jsx',
-            'resources/js/Pages/Admin/Inquiries/Show.jsx',
+            'resources/js/Pages/Admin/Profile/Edit.jsx',
             'resources/js/Components/Navigation/Footer.jsx',
             'resources/js/Components/Portfolio/ImageGallery.jsx',
         ];
@@ -224,12 +222,12 @@ async function runMilestone4AdversarialStress() {
         // 5.2 Mobile Menu Drawer
         const mobileMenuCode = fs.readFileSync('resources/js/Components/Navigation/MobileMenu.jsx', 'utf8');
         assert(mobileMenuCode.includes('md:hidden') && mobileMenuCode.includes('overflow-hidden'), 'MobileMenu: scoped to mobile with overflow-hidden');
-        assert(mobileMenuCode.includes('bg-[#0E1310]/95') && mobileMenuCode.includes('backdrop-blur-xl'), 'MobileMenu: applies dark obsidian glass styling');
+        assert(mobileMenuCode.includes('bg-[#0D0D0D]') && mobileMenuCode.includes('border-[#EAFFD0]/15'), 'MobileMenu: applies Jet Black surface and Soft Ivory 15% border');
 
         // 5.3 Admin Layout Shell
         const adminLayoutCode = fs.readFileSync('resources/js/Layouts/AdminLayout.jsx', 'utf8');
         assert(adminLayoutCode.includes('md:hidden') && adminLayoutCode.includes('sticky top-0 z-40'), 'AdminLayout: mobile top header sticky at z-40');
-        assert(adminLayoutCode.includes('fixed inset-0 z-50 flex') && adminLayoutCode.includes('bg-black/60 backdrop-blur-sm'), 'AdminLayout: slide-over drawer uses fixed inset-0 z-50 overlay');
+        assert(adminLayoutCode.includes('fixed inset-0 z-50 flex') && adminLayoutCode.includes('bg-[#0D0D0D]/80'), 'AdminLayout: slide-over drawer uses fixed inset-0 z-50 overlay');
         assert(adminLayoutCode.includes('hidden md:flex flex-col w-64') && adminLayoutCode.includes('sticky top-0 h-screen'), 'AdminLayout: desktop sidebar hidden on mobile, fixed w-64 on desktop');
         assert(adminLayoutCode.includes('min-w-0 overflow-y-auto') && adminLayoutCode.includes('max-w-7xl w-full mx-auto'), 'AdminLayout: content area uses min-w-0 to prevent flex blowout');
 
@@ -242,7 +240,7 @@ async function runMilestone4AdversarialStress() {
         // 5.5 Input Component
         const inputCode = fs.readFileSync('resources/js/Components/UI/Input.jsx', 'utf8');
         assert(inputCode.includes('w-full') && inputCode.includes('px-4 py-2.5'), 'Input: full width (w-full) with comfortable touch targets (px-4 py-2.5)');
-        assert(inputCode.includes('border-rose-500/80') && inputCode.includes('border-white/15'), 'Input: mutually exclusive error and standard frosted border classes');
+        assert(inputCode.includes('border-[#B0E454]') && inputCode.includes('border-[#EAFFD0]/15'), 'Input: mutually exclusive Lime Green error and Soft Ivory 15% border classes');
 
         // ===================================================================
         // 6. SSR STATIC MARKUP RENDERING WITH ACCURATE COMPONENT PROPS
@@ -252,29 +250,29 @@ async function runMilestone4AdversarialStress() {
         // 6.1 Button.jsx
         const { default: Button } = await vite.ssrLoadModule('/resources/js/Components/UI/Button.jsx');
         const primaryBtn = renderToStaticMarkup(React.createElement(Button, { variant: 'primary', size: 'lg' }, 'Initiate'));
-        assert(primaryBtn.includes('bg-[#1C2A21]') && primaryBtn.includes('px-7 py-3.5'), 'Button SSR: primary variant renders properly');
+        assert(primaryBtn.includes('bg-[#224F10]') && primaryBtn.includes('px-7 py-3.5'), 'Button SSR: primary variant renders properly');
 
         const secondaryBtn = renderToStaticMarkup(React.createElement(Button, { variant: 'secondary' }, 'Secondary Action'));
-        assert(secondaryBtn.includes('bg-[rgba(20,32,24,0.75)]') && secondaryBtn.includes('backdrop-blur-md'), 'Button SSR: secondary moss glass renders properly');
+        assert(secondaryBtn.includes('bg-[#224F10]/20') && secondaryBtn.includes('border-[#EAFFD0]/15'), 'Button SSR: secondary Forest Green tint renders properly');
 
         const outlineBtn = renderToStaticMarkup(React.createElement(Button, { variant: 'outline' }, 'Outline'));
-        assert(outlineBtn.includes('border-[#88B896]/50') && outlineBtn.includes('text-[#88B896]'), 'Button SSR: outline variant renders properly');
+        assert(outlineBtn.includes('border-[#B0E454]/40') && outlineBtn.includes('text-[#B0E454]'), 'Button SSR: outline variant renders properly');
 
         // 6.2 Badge.jsx
         const { default: Badge } = await vite.ssrLoadModule('/resources/js/Components/UI/Badge.jsx');
         const badgeNeutral = renderToStaticMarkup(React.createElement(Badge, { variant: 'neutral' }, 'Estate'));
-        assert(badgeNeutral.includes('bg-[rgba(20,32,24,0.65)]') && badgeNeutral.includes('text-[#C4C9C3]'), 'Badge SSR: neutral variant renders properly');
+        assert(badgeNeutral.includes('bg-[#224F10]/15') && badgeNeutral.includes('text-[#EAFFD0]/75'), 'Badge SSR: neutral variant renders properly');
 
         const badgeFoliage = renderToStaticMarkup(React.createElement(Badge, { variant: 'foliage' }, 'Sanctuary'));
-        assert(badgeFoliage.includes('bg-[#152319]') && badgeFoliage.includes('text-[#88B896]'), 'Badge SSR: foliage variant (#152319 / #88B896) renders properly');
+        assert(badgeFoliage.includes('bg-[#224F10]/20') && badgeFoliage.includes('text-[#B0E454]'), 'Badge SSR: foliage variant (#224F10/20 / #B0E454) renders properly');
 
         // 6.3 Input.jsx
         const { default: Input } = await vite.ssrLoadModule('/resources/js/Components/UI/Input.jsx');
         const cleanInput = renderToStaticMarkup(React.createElement(Input, { label: 'Client Name', name: 'name', placeholder: 'Julian Finch' }));
-        assert(cleanInput.includes('Client Name') && cleanInput.includes('border-white/15'), 'Input SSR: standard clean input renders properly');
+        assert(cleanInput.includes('Client Name') && cleanInput.includes('border-[#EAFFD0]/15'), 'Input SSR: standard clean input renders properly');
 
         const errorInput = renderToStaticMarkup(React.createElement(Input, { label: 'Email', name: 'email', error: 'Email wajib diisi' }));
-        assert(errorInput.includes('border-rose-500/80') && !errorInput.includes('border-white/15'), 'Input SSR: error state maintains mutual exclusivity');
+        assert(errorInput.includes('border-[#B0E454]') && !errorInput.includes('border-[#EAFFD0]/15'), 'Input SSR: error state maintains mutual exclusivity');
 
         // 6.4 Modal.jsx
         const { default: Modal } = await vite.ssrLoadModule('/resources/js/Components/UI/Modal.jsx');
@@ -324,8 +322,8 @@ async function runMilestone4AdversarialStress() {
             images: mockGallery,
         }));
         assert(
-            managerHtml.includes('aspect-[4/3]') && managerHtml.includes('bg-[#E6E2DD]'),
-            'ProjectGalleryManager SSR: strictly preserves aspect-[4/3] and bg-[#E6E2DD] legacy tokens'
+            managerHtml.includes('aspect-[4/3]') && managerHtml.includes('bg-[#0D0D0D]'),
+            'ProjectGalleryManager SSR: preserves aspect-[4/3] and bg-[#0D0D0D] 4-color token'
         );
 
         // ===================================================================

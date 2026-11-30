@@ -318,7 +318,7 @@ class ChallengerM1_1_AuthStressTest extends TestCase
             '/admin/dashboard',
             '/admin/projects',
             '/admin/projects/create',
-            '/admin/inquiries',
+            '/admin/profile',
         ];
 
         foreach ($endpoints as $url) {

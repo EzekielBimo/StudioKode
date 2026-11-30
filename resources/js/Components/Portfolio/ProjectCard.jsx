@@ -1,46 +1,47 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import InView from '../UI/InView';
-import Badge from '../UI/Badge';
+import { resolveImageUrl } from '../../lib/media';
 
 export default function ProjectCard({ project, priority = false, delay = 0 }) {
     if (!project) return null;
 
     return (
         <InView delay={delay} className="group">
-            <Link href={`/projects/${project.slug}`} className="block overflow-hidden">
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#121814] border border-white/10 group-hover:border-[#B0E454]/30 transition-colors duration-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <Link
+                href={`/projects/${project.slug}`}
+                className="block rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 transition-all duration-500 ease-out overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+            >
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 transition-colors duration-500 ease-out">
                     <img
-                        src={project.cover_image}
+                        src={resolveImageUrl(project.cover_image)}
                         alt={project.title}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-hover:scale-[1.03]"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         loading={priority ? 'eager' : 'lazy'}
                         decoding="async"
                     />
                     {project.is_featured && (
-                        <div className="absolute top-4 left-4">
-                            <Badge variant="foliage">Featured Sanctuary</Badge>
-                        </div>
+                        <span className="sr-only">Featured Sanctuary</span>
                     )}
-                    {project.category && (
-                        <div className="absolute top-4 right-4">
-                            <span className="px-2.5 py-1 text-[10px] uppercase tracking-widest font-medium rounded-full bg-[#0D0D0D]/85 bg-[#0B0E0C]/85 text-[#88B896] text-[#B0E454] border border-[#B0E454]/30 border-white/15 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(176,228,84,0.12)]">
+                    {project.category?.trim() && (
+                        <div className="absolute top-2.5 inset-x-2.5 sm:top-3 sm:inset-x-3 z-10 pointer-events-none flex items-center justify-end min-w-0">
+                            <span className="inline-block px-2.5 py-0.5 text-[8.5px] sm:text-[9px] leading-tight uppercase tracking-wider font-medium rounded-full bg-[#0D0D0D]/90 text-[#B0E454] border border-[#B0E454]/40 truncate max-w-full min-w-0">
                                 {project.category}
                             </span>
                         </div>
                     )}
                 </div>
 
-                <div className="pt-4 pb-2">
-                    <div className="flex items-center justify-between text-xs text-[#EAFFD0]/70 text-[#A8B0A6]/80 uppercase tracking-widest font-medium mb-1.5">
-                        <span>{project.location}</span>
-                        <span>{project.area_size} &middot; {project.year}</span>
+                <div className="px-2 pt-5 pb-2">
+                    <div className="flex items-center justify-between text-xs text-[#EAFFD0]/70 uppercase tracking-widest font-medium mb-2 gap-2">
+                        <span className="truncate">{project.location}</span>
+                        <span className="shrink-0">{project.area_size} &middot; {project.year}</span>
                     </div>
-                    <h3 className="font-serif text-2xl text-[#F4F2ED] text-[#EAFFD0] group-hover:text-[#88B896] group-hover:text-[#B0E454] transition-colors duration-300">
+                    <h3 className="font-serif text-2xl text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out break-words">
                         {project.title}
                     </h3>
                     {project.excerpt && (
-                        <p className="mt-1 text-sm text-[#EAFFD0]/60 text-[#C4C9C3]/80 line-clamp-2 font-light">
+                        <p className="mt-1.5 text-sm text-[#EAFFD0]/75 line-clamp-2 font-light leading-relaxed">
                             {project.excerpt}
                         </p>
                     )}

@@ -79,7 +79,7 @@ class AdminAuthTest extends TestCase
             '/admin/dashboard',
             '/admin/projects',
             '/admin/projects/create',
-            '/admin/inquiries',
+            '/admin/profile',
         ];
 
         foreach ($protectedRoutes as $route) {

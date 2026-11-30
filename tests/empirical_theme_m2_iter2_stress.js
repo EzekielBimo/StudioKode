@@ -35,12 +35,11 @@ async function runAdversarialVerification() {
             placeholder: 'studio@domain.com',
         }));
         
-        assert(errorInputHtml.includes('border-rose-500/80'), 'Input error state contains border-rose-500/80');
-        assert(!errorInputHtml.includes('border-white/15'), 'Input error state strictly DOES NOT contain border-white/15');
-        assert(errorInputHtml.includes('focus:border-rose-500'), 'Input error state contains focus:border-rose-500');
-        assert(errorInputHtml.includes('focus:ring-rose-500/20'), 'Input error state contains focus:ring-rose-500/20');
-        assert(!errorInputHtml.includes('focus:border-[#88B896]'), 'Input error state strictly DOES NOT contain focus:border-[#88B896]');
-        assert(errorInputHtml.includes('text-rose-400 font-medium'), 'Input error text renders with rose styling');
+        assert(errorInputHtml.includes('border-[#B0E454]'), 'Input error state contains border-[#B0E454]');
+        assert(!errorInputHtml.includes('border-[#EAFFD0]/15'), 'Input error state strictly DOES NOT contain border-[#EAFFD0]/15');
+        assert(errorInputHtml.includes('focus:border-[#B0E454]'), 'Input error state contains focus:border-[#B0E454]');
+        assert(errorInputHtml.includes('focus-visible:ring-2 focus-visible:ring-[#B0E454]/50'), 'Input error state contains focus-visible:ring-[#B0E454]/50');
+        assert(errorInputHtml.includes('text-[#B0E454] font-medium'), 'Input error text renders with #B0E454 styling');
         assert(errorInputHtml.includes('Alamat email wajib diisi'), 'Input error text message matches');
 
         // Case 1B: Clean (non-error) text input state
@@ -49,19 +48,18 @@ async function runAdversarialVerification() {
             placeholder: 'No errors here',
         }));
 
-        assert(cleanInputHtml.includes('border-white/15'), 'Clean input state contains border-white/15');
-        assert(!cleanInputHtml.includes('border-rose-500/80'), 'Clean input state strictly DOES NOT contain border-rose-500/80');
-        assert(cleanInputHtml.includes('focus:border-[#88B896]'), 'Clean input state contains focus:border-[#88B896]');
-        assert(cleanInputHtml.includes('focus:ring-[#88B896]/30'), 'Clean input state contains focus:ring-[#88B896]/30');
-        assert(!cleanInputHtml.includes('focus:border-rose-500'), 'Clean input state strictly DOES NOT contain focus:border-rose-500');
-        assert(!cleanInputHtml.includes('text-rose-400'), 'Clean input state does not render error text');
+        assert(cleanInputHtml.includes('border-[#EAFFD0]/15'), 'Clean input state contains border-[#EAFFD0]/15');
+        assert(!cleanInputHtml.includes(' border-[#B0E454] '), 'Clean input state strictly DOES NOT contain unfocused border-[#B0E454]');
+        assert(cleanInputHtml.includes('focus:border-[#B0E454]'), 'Clean input state contains focus:border-[#B0E454]');
+        assert(cleanInputHtml.includes('focus-visible:ring-2 focus-visible:ring-[#B0E454]/50'), 'Clean input state contains focus-visible:ring-[#B0E454]/50');
+        assert(!cleanInputHtml.includes('role="alert"'), 'Clean input state does not render alert error text');
 
         // Case 1C: Falsy error edge cases (empty string, null, undefined)
         const emptyErrorHtml = renderToStaticMarkup(React.createElement(Input, { name: 'falsy1', error: '' }));
-        assert(emptyErrorHtml.includes('border-white/15') && !emptyErrorHtml.includes('border-rose-500/80'), 'Empty string error treats input as non-error');
+        assert(emptyErrorHtml.includes('border-[#EAFFD0]/15') && !emptyErrorHtml.includes(' border-[#B0E454] '), 'Empty string error treats input as non-error');
 
         const nullErrorHtml = renderToStaticMarkup(React.createElement(Input, { name: 'falsy2', error: null }));
-        assert(nullErrorHtml.includes('border-white/15') && !nullErrorHtml.includes('border-rose-500/80'), 'Null error treats input as non-error');
+        assert(nullErrorHtml.includes('border-[#EAFFD0]/15') && !nullErrorHtml.includes(' border-[#B0E454] '), 'Null error treats input as non-error');
 
         // Case 1D: Multiline textarea error state
         const errorTextareaHtml = renderToStaticMarkup(React.createElement(Input, {
@@ -70,8 +68,8 @@ async function runAdversarialVerification() {
             error: 'Deskripsi proyek terlalu pendek',
         }));
         assert(errorTextareaHtml.startsWith('<div') && errorTextareaHtml.includes('<textarea'), 'Multiline renders <textarea>');
-        assert(errorTextareaHtml.includes('border-rose-500/80'), 'Textarea error state contains border-rose-500/80');
-        assert(!errorTextareaHtml.includes('border-white/15'), 'Textarea error state strictly DOES NOT contain border-white/15');
+        assert(errorTextareaHtml.includes('border-[#B0E454]'), 'Textarea error state contains border-[#B0E454]');
+        assert(!errorTextareaHtml.includes('border-[#EAFFD0]/15'), 'Textarea error state strictly DOES NOT contain border-[#EAFFD0]/15');
         assert(errorTextareaHtml.includes('Deskripsi proyek terlalu pendek'), 'Textarea renders error message');
 
         // Case 1E: Custom className preserved without breaking mutual exclusivity
@@ -81,7 +79,7 @@ async function runAdversarialVerification() {
             error: 'Invalid input',
         }));
         assert(customErrorHtml.includes('my-custom-layout-class'), 'Custom className preserved on error input');
-        assert(customErrorHtml.includes('border-rose-500/80') && !customErrorHtml.includes('border-white/15'), 'Custom class does not disrupt border mutual exclusivity');
+        assert(customErrorHtml.includes('border-[#B0E454]') && !customErrorHtml.includes('border-[#EAFFD0]/15'), 'Custom class does not disrupt border mutual exclusivity');
 
 
         // ==========================================
@@ -101,8 +99,8 @@ async function runAdversarialVerification() {
         assert(showTrueHtml !== '', 'Modal opens with show=true');
         assert(showTrueHtml.includes('Canonical Show Dialog'), 'Modal renders title with show=true');
         assert(showTrueHtml.includes('Inner Content Show True'), 'Modal renders children with show=true');
-        assert(showTrueHtml.includes('bg-[#0B0E0C]/90') && showTrueHtml.includes('backdrop-blur-md'), 'Modal has glass backdrop');
-        assert(showTrueHtml.includes('border-white/15'), 'Modal has frosted border');
+        assert(showTrueHtml.includes('bg-[#0D0D0D]/90') && showTrueHtml.includes('backdrop-blur-md'), 'Modal has jet black backdrop');
+        assert(showTrueHtml.includes('border-[#EAFFD0]/15'), 'Modal has Soft Ivory 15% border');
 
         // Case 2B: Using 'show=false'
         const showFalseHtml = renderToStaticMarkup(React.createElement(Modal, {

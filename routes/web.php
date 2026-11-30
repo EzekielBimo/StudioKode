@@ -2,12 +2,10 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
@@ -32,10 +30,6 @@ Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projec
 // Studio & Informational Pages
 Route::get('/studio', [PageController::class, 'studio'])->name('studio');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-
-// Consultations & Inquiries
-Route::post('/inquiries', [InquiryController::class, 'store'])->name('inquiries.store');
-Route::post('/contact', [InquiryController::class, 'store'])->name('contact.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -72,12 +66,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::delete('/project-images/{image}', [ProjectImageController::class, 'destroy'])->name('images.destroy');
     Route::delete('/images/{image}', [ProjectImageController::class, 'destroy']);
 
-    // Inquiries Management (M2)
-    Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries.index');
-    Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
-    Route::match(['put', 'patch'], '/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
-    Route::delete('/inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
-
     // Profile & Password Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -86,7 +74,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
 // Remote Database Migration & Setup Utility for Vercel Serverless
 Route::get('/artisan/migrate', function (\Illuminate\Http\Request $request) {
-    $expectedKey = env('APP_KEY');
+    $expectedKey = config('app.key') ?: env('APP_KEY');
     if (!$expectedKey || $request->query('key') !== $expectedKey) {
         abort(403, 'Unauthorized. Please provide valid ?key=APP_KEY parameter.');
     }
@@ -166,12 +154,6 @@ Route::get('/artisan/migrate', function (\Illuminate\Http\Request $request) {
             '2024_01_01_000002_create_project_images_table' => function() {
                 if (!\Illuminate\Support\Facades\Schema::hasTable('project_images')) {
                     $m = require database_path('migrations/2024_01_01_000002_create_project_images_table.php');
-                    $m->up();
-                }
-            },
-            '2024_01_01_000003_create_inquiries_table' => function() {
-                if (!\Illuminate\Support\Facades\Schema::hasTable('inquiries')) {
-                    $m = require database_path('migrations/2024_01_01_000003_create_inquiries_table.php');
                     $m->up();
                 }
             },

@@ -139,7 +139,7 @@ class PageController extends Controller
 
 
     /**
-     * Display the Studio contact details and consultation inquiry form.
+     * Display the Studio contact details and compose-email correspondence form.
      */
     public function contact(): Response
     {

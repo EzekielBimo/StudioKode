@@ -14,26 +14,16 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 import { id } from '../../lib/id';
+import { resolveImageUrl } from '../../lib/media';
 
-export function resolveImageUrl(path) {
-    if (!path) return '';
-    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
-        return path;
-    }
-    if (path.startsWith('/storage/')) {
-        return path;
-    }
-    if (path.startsWith('storage/')) {
-        return `/${path}`;
-    }
-    return `/storage/${path}`;
-}
+export { resolveImageUrl };
 
 function GalleryItemRow({
     item,
     index,
     onSaveCaption,
     onDelete,
+    onClearCaptionError,
     isUpdatingCaption,
     isDeleting,
 }) {
@@ -51,7 +41,13 @@ function GalleryItemRow({
         });
     };
 
+    const handleStartEdit = () => {
+        if (onClearCaptionError) onClearCaptionError();
+        setIsEditing(true);
+    };
+
     const handleCancel = () => {
+        if (onClearCaptionError) onClearCaptionError();
         setCaptionText(item.caption || '');
         setIsEditing(false);
     };
@@ -61,25 +57,27 @@ function GalleryItemRow({
             value={item}
             dragListener={false}
             dragControls={controls}
-            className="bg-[#0E1310]/80 backdrop-blur-xs border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-emerald-500/30 p-3 sm:p-4 rounded shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:shadow-md select-none"
+            className="bg-[#0D0D0D] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all duration-300 ease-out select-none"
         >
             <div className="flex items-center space-x-3 w-full sm:w-auto flex-1 min-w-0">
                 {/* Drag Handle */}
-                <div
+                <button
+                    type="button"
                     onPointerDown={(e) => controls.start(e)}
-                    className="cursor-grab active:cursor-grabbing p-1.5 text-stone-400 hover:text-emerald-400 hover:bg-white/5 rounded touch-none shrink-0 transition-colors"
+                    aria-label={id.gallery.drag_handle}
                     title={id.gallery.drag_handle}
+                    className="cursor-grab active:cursor-grabbing min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#B0E454] hover:bg-[#224F10]/20 rounded-full touch-none shrink-0 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                 >
                     <GripVertical className="w-5 h-5" />
-                </div>
+                </button>
 
                 {/* Sequence badge */}
-                <span className="font-mono text-xs font-semibold text-stone-400 w-6 text-center shrink-0">
+                <span className="font-sans tabular-nums text-xs font-semibold text-[#B0E454] w-6 text-center shrink-0">
                     #{index + 1}
                 </span>
 
                 {/* Image Thumbnail with Fixed Aspect Ratio (prevent CLS) */}
-                <div className="w-20 h-15 aspect-[4/3] rounded overflow-hidden bg-[#E6E2DD] border border-white/10 shrink-0 relative">
+                <div className="w-20 h-15 aspect-[4/3] rounded-xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 shrink-0 relative">
                     <img
                         src={resolveImageUrl(item.image_path)}
                         alt={item.caption || `Foto ${index + 1}`}
@@ -98,7 +96,8 @@ function GalleryItemRow({
                                 value={captionText}
                                 onChange={(e) => setCaptionText(e.target.value)}
                                 placeholder={id.gallery.caption_placeholder}
-                                className="w-full text-xs px-2.5 py-1.5 border border-emerald-500/50 bg-[#0B0E0C] text-stone-100 placeholder:text-stone-500 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
+                                aria-label={id.gallery.caption_label}
+                                className="w-full text-xs px-3.5 py-2 min-h-[44px] border border-[#EAFFD0]/15 bg-[#224F10]/15 text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 rounded-2xl focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 autoFocus
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleSave();
@@ -109,7 +108,8 @@ function GalleryItemRow({
                                 type="button"
                                 onClick={handleSave}
                                 disabled={isUpdatingCaption}
-                                className="p-1.5 bg-emerald-600 hover:bg-emerald-500 text-stone-50 rounded disabled:opacity-50 transition-colors"
+                                aria-label={id.gallery.caption_save}
+                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center bg-[#224F10] hover:bg-[#B0E454] text-[#EAFFD0] hover:text-[#0D0D0D] border border-[#B0E454]/40 rounded-full disabled:opacity-50 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 title={id.gallery.caption_save}
                             >
                                 <Check className="w-3.5 h-3.5" />
@@ -117,7 +117,8 @@ function GalleryItemRow({
                             <button
                                 type="button"
                                 onClick={handleCancel}
-                                className="p-1.5 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded transition-colors"
+                                aria-label={id.common.cancel}
+                                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center bg-[#0D0D0D] hover:bg-[#224F10]/30 text-[#EAFFD0] border border-[#EAFFD0]/20 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 title={id.common.cancel}
                             >
                                 <X className="w-3.5 h-3.5" />
@@ -125,19 +126,20 @@ function GalleryItemRow({
                         </div>
                     ) : (
                         <div className="flex items-center space-x-2 group">
-                            <p className="text-xs sm:text-sm text-stone-200 truncate">
+                            <p className="text-xs sm:text-sm text-[#EAFFD0] truncate">
                                 {item.caption ? (
                                     <span>{item.caption}</span>
                                 ) : (
-                                    <span className="italic text-stone-500 text-xs">
+                                    <span className="italic text-[#EAFFD0]/65 text-xs">
                                         (Belum ada takarir)
                                     </span>
                                 )}
                             </p>
                             <button
                                 type="button"
-                                onClick={() => setIsEditing(true)}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-stone-400 hover:text-emerald-400 rounded"
+                                onClick={handleStartEdit}
+                                aria-label={id.common.edit}
+                                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 ease-out min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#B0E454] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                 title={id.common.edit}
                             >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -152,8 +154,8 @@ function GalleryItemRow({
                 {!isEditing && (
                     <button
                         type="button"
-                        onClick={() => setIsEditing(true)}
-                        className="px-2.5 py-1 text-xs text-emerald-400 hover:bg-emerald-500/10 rounded border border-white/10 hover:border-emerald-500/30 flex items-center space-x-1 transition-colors"
+                        onClick={handleStartEdit}
+                        className="px-3.5 py-2 min-h-[44px] text-xs text-[#EAFFD0] hover:text-[#0D0D0D] hover:bg-[#B0E454] rounded-full border border-[#EAFFD0]/15 hover:border-[#B0E454] flex items-center space-x-1.5 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                     >
                         <Edit2 className="w-3 h-3" />
                         <span>{id.common.edit}</span>
@@ -163,7 +165,7 @@ function GalleryItemRow({
                     type="button"
                     onClick={() => onDelete(item)}
                     disabled={isDeleting}
-                    className="px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/10 rounded border border-rose-500/30 flex items-center space-x-1 disabled:opacity-50 transition-colors"
+                    className="px-3.5 py-2 min-h-[44px] text-xs text-[#EAFFD0] bg-[#0D0D0D] hover:text-[#B0E454] hover:bg-[#224F10]/20 rounded-full border border-[#EAFFD0]/20 hover:border-[#B0E454] flex items-center space-x-1.5 disabled:opacity-50 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                 >
                     <Trash2 className="w-3 h-3" />
                     <span>{id.common.delete}</span>
@@ -186,6 +188,7 @@ export default function ProjectGalleryManager({ project, images: initialImages =
 
     // Mutation states
     const [updatingCaptionId, setUpdatingCaptionId] = useState(null);
+    const [captionError, setCaptionError] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
 
     // Keep items synced if prop changes
@@ -305,6 +308,7 @@ export default function ProjectGalleryManager({ project, images: initialImages =
     };
 
     const handleSaveCaption = (imageId, captionText, callback) => {
+        setCaptionError(null);
         setUpdatingCaptionId(imageId);
         router.put(
             `/admin/project-images/${imageId}`,
@@ -313,10 +317,13 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                 preserveScroll: true,
                 onSuccess: () => {
                     setUpdatingCaptionId(null);
+                    setCaptionError(null);
                     if (callback) callback();
                 },
-                onError: () => {
+                onError: (err) => {
                     setUpdatingCaptionId(null);
+                    const firstMsg = err && typeof err === 'object' ? Object.values(err)[0] : null;
+                    setCaptionError(err?.caption || firstMsg || 'Gagal memperbarui takarir foto.');
                 },
             }
         );
@@ -342,19 +349,19 @@ export default function ProjectGalleryManager({ project, images: initialImages =
     return (
         <div className="space-y-8">
             {/* Multi-upload Dropzone Card */}
-            <div className="bg-[#142018]/65 backdrop-blur-md border border-white/10 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] rounded">
+            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 p-6 sm:p-8 rounded-3xl">
                 <div className="mb-4">
-                    <h2 className="font-serif text-xl tracking-tight text-stone-100">
+                    <h2 className="font-serif text-xl tracking-tight text-[#EAFFD0]">
                         {id.gallery.upload_title}
                     </h2>
-                    <p className="text-xs text-stone-400 mt-1">
+                    <p className="text-xs text-[#EAFFD0]/70 mt-1">
                         {id.gallery.file_hint}
                     </p>
                 </div>
 
                 {uploadError && (
-                    <div className="mb-4 p-3 bg-rose-950/80 border border-rose-500/30 text-rose-200 text-xs rounded flex items-center space-x-2">
-                        <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                    <div role="alert" className="mb-4 p-3.5 bg-[#0D0D0D] border border-[#EAFFD0]/20 text-[#EAFFD0] text-xs rounded-2xl flex items-center space-x-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-[#B0E454]" />
                         <span>{uploadError}</span>
                     </div>
                 )}
@@ -372,37 +379,37 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                         const files = Array.from(e.dataTransfer.files || []);
                         queueFiles(files);
                     }}
-                    className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center transition-colors ${
+                    className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-all duration-300 ease-out ${
                         isDraggingOver
-                            ? 'border-emerald-400 bg-emerald-500/15'
-                            : 'border-white/15 hover:border-emerald-500/50 bg-[#0E1310]/40'
+                            ? 'border-[#B0E454] bg-[#224F10]/20'
+                            : 'border-[#EAFFD0]/20 hover:border-[#B0E454] bg-[#0D0D0D]'
                     }`}
                 >
-                    <UploadCloud className="w-10 h-10 mx-auto text-stone-400 mb-3" />
-                    <p className="text-sm font-medium text-stone-100">
+                    <UploadCloud className="w-10 h-10 mx-auto text-[#B0E454] mb-3" />
+                    <p className="text-sm font-medium text-[#EAFFD0]">
                         {id.gallery.dropzone_prompt}
                     </p>
-                    <p className="text-xs text-stone-400 mt-1">
+                    <p className="text-xs text-[#EAFFD0]/70 mt-1">
                         JPG, PNG, WEBP (maks. 5MB)
                     </p>
 
-                    <label className="mt-4 inline-block px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-50 text-xs font-semibold rounded cursor-pointer border border-emerald-400/30 shadow-[0_0_15px_rgba(16,185,129,0.2)] transition-all">
+                    <label className="mt-4 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-[#224F10] hover:bg-[#B0E454] text-[#EAFFD0] hover:text-[#0D0D0D] text-xs font-semibold rounded-full cursor-pointer border border-[#B0E454]/40 hover:border-[#B0E454] focus-within:ring-2 focus-within:ring-[#B0E454] transition-all duration-300 ease-out">
                         <span>{id.projects.fields.browse_file}</span>
                         <input
                             type="file"
                             multiple
                             accept="image/jpeg,image/png,image/webp,image/jpg"
                             onChange={handleFileSelect}
-                            className="hidden"
+                            className="sr-only"
                         />
                     </label>
                 </div>
 
                 {/* Staged Upload Queue */}
                 {selectedFiles.length > 0 && (
-                    <div className="mt-6 border-t border-white/10 pt-6 space-y-4">
+                    <div className="mt-6 border-t border-[#EAFFD0]/15 pt-6 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-300">
+                            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B0E454]">
                                 {id.gallery.selected_queue} ({selectedFiles.length})
                             </h3>
                             <button
@@ -411,7 +418,7 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                                     selectedFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
                                     setSelectedFiles([]);
                                 }}
-                                className="text-xs text-stone-400 hover:text-rose-400 underline transition-colors"
+                                className="text-xs text-[#EAFFD0]/75 hover:text-[#B0E454] underline transition-colors duration-300 ease-out rounded-full px-3 py-2 min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 Kosongkan Antrean
                             </button>
@@ -421,9 +428,9 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                             {selectedFiles.map((staged, idx) => (
                                 <div
                                     key={idx}
-                                    className="flex items-center space-x-3 p-3 bg-[#0E1310]/80 border border-white/10 rounded"
+                                    className="flex items-center space-x-3 p-3.5 bg-[#0D0D0D] border border-[#EAFFD0]/15 rounded-2xl"
                                 >
-                                    <div className="w-16 h-12 aspect-[4/3] rounded overflow-hidden bg-[#E6E2DD] border border-white/10 shrink-0">
+                                    <div className="w-16 h-12 aspect-[4/3] rounded-xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 shrink-0">
                                         <img
                                             src={staged.previewUrl}
                                             alt={`Preview ${idx + 1}`}
@@ -434,7 +441,7 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                                     </div>
 
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium text-stone-200 truncate">
+                                        <p className="text-xs font-medium text-[#EAFFD0] truncate">
                                             {staged.file.name}
                                         </p>
                                         <input
@@ -442,15 +449,17 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                                             value={staged.caption}
                                             onChange={(e) => handleQueuedCaptionChange(idx, e.target.value)}
                                             placeholder={id.gallery.caption_placeholder}
-                                            className="mt-1 w-full text-xs px-2.5 py-1 border border-white/10 rounded bg-[#0B0E0C] text-stone-100 placeholder:text-stone-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/50"
+                                            aria-label={id.gallery.caption_label}
+                                            className="mt-1.5 w-full text-xs px-3.5 py-2 min-h-[44px] border border-[#EAFFD0]/15 rounded-2xl bg-[#224F10]/15 text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                         />
                                     </div>
 
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveQueuedFile(idx)}
-                                        className="p-1.5 text-stone-400 hover:text-rose-400 rounded transition-colors"
+                                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#B0E454] hover:bg-[#224F10]/20 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                                         title={id.common.delete}
+                                        aria-label={id.common.delete}
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -463,11 +472,11 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                                 type="button"
                                 onClick={handleUploadQueued}
                                 disabled={isUploading}
-                                className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-50 text-xs font-semibold rounded border border-emerald-400/30 shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:opacity-50 transition-all flex items-center space-x-2"
+                                className="px-6 py-2.5 min-h-[44px] bg-[#224F10] hover:bg-[#B0E454] text-[#EAFFD0] hover:text-[#0D0D0D] text-xs font-semibold rounded-full border border-[#B0E454]/40 hover:border-[#B0E454] disabled:opacity-50 transition-all duration-300 ease-out flex items-center space-x-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 {isUploading ? (
                                     <>
-                                        <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        <div className="w-3.5 h-3.5 border-2 border-[#EAFFD0]/20 border-t-[#EAFFD0] rounded-full animate-spin" />
                                         <span>{id.gallery.uploading_button}</span>
                                     </>
                                 ) : (
@@ -483,32 +492,32 @@ export default function ProjectGalleryManager({ project, images: initialImages =
             </div>
 
             {/* Gallery Sorting & List Card */}
-            <div className="bg-[#142018]/65 backdrop-blur-md border border-white/10 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] rounded">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-white/10 gap-3">
+            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 p-6 sm:p-8 rounded-3xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-[#EAFFD0]/15 gap-3">
                     <div>
                         <div className="flex items-center space-x-2">
-                            <h2 className="font-serif text-xl tracking-tight text-stone-100">
+                            <h2 className="font-serif text-xl tracking-tight text-[#EAFFD0]">
                                 {id.gallery.reorder_title}
                             </h2>
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-white/10 text-emerald-300 border border-white/10">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs bg-[#224F10]/20 text-[#B0E454] border border-[#B0E454]/40">
                                 {id.gallery.total_photos} {items.length}
                             </span>
                         </div>
-                        <p className="text-xs text-stone-400 mt-1">
+                        <p className="text-xs text-[#EAFFD0]/70 mt-1">
                             {id.gallery.reorder_instruction}
                         </p>
                     </div>
 
                     {hasOrderChanged && (
                         <div className="flex items-center space-x-2">
-                            <span className="text-xs text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded">
+                            <span className="text-xs text-[#B0E454] bg-[#224F10]/20 border border-[#B0E454]/40 px-3 py-1 rounded-full">
                                 Urutan berubah
                             </span>
                             <button
                                 type="button"
                                 onClick={handleSaveOrder}
                                 disabled={isSavingOrder}
-                                className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-50 text-xs font-semibold rounded border border-emerald-400/30 shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:opacity-50 transition-all flex items-center space-x-1.5"
+                                className="px-5 py-2 min-h-[44px] bg-[#224F10] hover:bg-[#B0E454] text-[#EAFFD0] hover:text-[#0D0D0D] text-xs font-semibold rounded-full border border-[#B0E454]/40 hover:border-[#B0E454] disabled:opacity-50 transition-all duration-300 ease-out flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                             >
                                 <ArrowUpDown className="w-3.5 h-3.5" />
                                 <span>
@@ -521,10 +530,27 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                     )}
                 </div>
 
+                {captionError && (
+                    <div role="alert" className="mb-4 p-3.5 bg-[#0D0D0D] border border-[#EAFFD0]/20 text-[#EAFFD0] text-xs rounded-2xl flex items-center justify-between gap-3">
+                        <div className="flex items-center space-x-2">
+                            <AlertCircle className="w-4 h-4 shrink-0 text-[#B0E454]" />
+                            <span>{captionError}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setCaptionError(null)}
+                            aria-label="Tutup pemberitahuan"
+                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
+                )}
+
                 {items.length === 0 ? (
                     <div className="py-12 text-center">
-                        <ImageIcon className="w-12 h-12 mx-auto text-stone-500/40 mb-3" />
-                        <p className="text-sm text-stone-400">
+                        <ImageIcon className="w-12 h-12 mx-auto text-[#B0E454]/60 mb-3" />
+                        <p className="text-sm text-[#EAFFD0]/70">
                             {id.gallery.empty_state}
                         </p>
                     </div>
@@ -542,6 +568,7 @@ export default function ProjectGalleryManager({ project, images: initialImages =
                                 index={index}
                                 onSaveCaption={handleSaveCaption}
                                 onDelete={handleDeleteImage}
+                                onClearCaptionError={() => setCaptionError(null)}
                                 isUpdatingCaption={updatingCaptionId === item.id}
                                 isDeleting={deletingId === item.id}
                             />

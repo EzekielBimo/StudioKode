@@ -13,10 +13,10 @@ export default function Input({
     ...props
 }) {
     const inputId = id || name;
-    const baseClasses = `w-full px-4 py-2.5 bg-[#121814]/90 bg-[#0D0D0D]/90 backdrop-blur-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] border text-[#F4F2ED] text-[#EAFFD0] text-sm focus:outline-none transition-colors duration-200 placeholder:text-[#A8B0A6]/40 ${
+    const baseClasses = `w-full px-4 py-2.5 min-h-[44px] rounded-2xl bg-[#224F10]/15 border text-[#EAFFD0] text-sm focus:outline-none transition-all duration-300 ease-out placeholder:text-[#EAFFD0]/65 ${
         error
-            ? 'border-rose-500/80 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-            : 'border-white/15 focus:border-[#88B896] focus:border-[#B0E454] focus:ring-1 focus:ring-[#88B896]/30 focus:ring-[#B0E454]/40'
+            ? 'border-[#B0E454] focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454]/50'
+            : 'border-[#EAFFD0]/15 focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454]/50'
     } ${className}`;
 
     return (
@@ -24,10 +24,10 @@ export default function Input({
             {label && (
                 <label
                     htmlFor={inputId}
-                    className="block text-xs uppercase tracking-wider font-medium text-[#EAFFD0]/80 text-[#C4C9C3] mb-1.5"
+                    className="block text-xs uppercase tracking-wider font-medium text-[#EAFFD0]/75 mb-2"
                 >
                     {label}
-                    {required && <span className="text-rose-400 ml-1">*</span>}
+                    {required && <span className="text-[#B0E454] ml-1">*</span>}
                 </label>
             )}
 
@@ -51,7 +51,11 @@ export default function Input({
                 />
             )}
 
-            {error && <p className="mt-1.5 text-xs text-rose-400 font-medium">{error}</p>}
+            {error && (
+                <p role="alert" className="mt-1.5 text-xs text-[#B0E454] font-medium">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

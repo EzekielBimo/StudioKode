@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Inquiry;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\User;
@@ -197,7 +196,6 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
     public function test_dashboard_renders_cleanly_with_zero_records_in_database(): void
     {
         Project::query()->delete();
-        Inquiry::query()->delete();
 
         $response = $this->actingAs($this->admin)->get('/admin');
 
@@ -207,10 +205,10 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
             ->where('metrics.total_projects', 0)
             ->where('metrics.featured_projects', 0)
             ->where('metrics.published_projects', 0)
-            ->where('metrics.total_inquiries', 0)
-            ->where('metrics.new_inquiries', 0)
+            ->missing('metrics.total_inquiries')
+            ->missing('metrics.new_inquiries')
             ->has('recent_projects', 0)
-            ->has('recent_inquiries', 0)
+            ->missing('recent_inquiries')
         );
     }
 
@@ -262,29 +260,6 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
     }
 
     /**
-     * Test dashboard KPI calculations across all inquiry workflow status variations.
-     * Feature 10: Dashboard KPI Metrics (R5)
-     */
-    public function test_dashboard_metrics_with_all_inquiry_status_variations(): void
-    {
-        Inquiry::factory()->create(['status' => 'new']);
-        Inquiry::factory()->create(['status' => 'baru']);
-        Inquiry::factory()->create(['status' => 'contacted']);
-        Inquiry::factory()->create(['status' => 'dihubungi']);
-        Inquiry::factory()->create(['status' => 'archived']);
-        Inquiry::factory()->create(['status' => 'diarsipkan']);
-
-        $response = $this->actingAs($this->admin)->get('/admin');
-
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dashboard/Index')
-            ->where('metrics.total_inquiries', 6)
-            ->where('metrics.new_inquiries', 2)
-        );
-    }
-
-    /**
      * Test dashboard recent lists are strictly capped at 5 and ordered descending by created_at.
      * Feature 11: Dashboard Recent Lists (R5)
      */
@@ -295,10 +270,6 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
                 'title' => "Project Alpha {$i}",
                 'created_at' => Carbon::now()->subMinutes(100 - ($i * 10)),
             ]);
-            Inquiry::factory()->create([
-                'name' => "Client Alpha {$i}",
-                'created_at' => Carbon::now()->subMinutes(100 - ($i * 10)),
-            ]);
         }
 
         $response = $this->actingAs($this->admin)->get('/admin/dashboard');
@@ -307,9 +278,8 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Dashboard/Index')
             ->has('recent_projects', 5)
-            ->has('recent_inquiries', 5)
             ->where('recent_projects.0.title', 'Project Alpha 8')
-            ->where('recent_inquiries.0.name', 'Client Alpha 8')
+            ->missing('recent_inquiries')
         );
     }
 
@@ -329,230 +299,15 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
             ->component('Admin/Dashboard/Index')
             ->has('metrics')
             ->has('recent_projects')
-            ->has('recent_inquiries')
+            ->missing('recent_inquiries')
         );
 
         $resDashboard->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Dashboard/Index')
             ->has('metrics')
             ->has('recent_projects')
-            ->has('recent_inquiries')
+            ->missing('recent_inquiries')
         );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Dimension 3: Inquiries Edge Cases, Full-Text Search & Workflow States
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Test inquiries filtering by status aliases, empty values, and non-existent statuses.
-     * Feature 12: Inquiries Index & Status Filter (R4)
-     */
-    public function test_inquiries_filter_by_status_all_variants_and_fallbacks(): void
-    {
-        Inquiry::factory()->create(['name' => 'Inq 1', 'status' => 'new']);
-        Inquiry::factory()->create(['name' => 'Inq 2', 'status' => 'baru']);
-        Inquiry::factory()->create(['name' => 'Inq 3', 'status' => 'contacted']);
-        Inquiry::factory()->create(['name' => 'Inq 4', 'status' => 'dihubungi']);
-        Inquiry::factory()->create(['name' => 'Inq 5', 'status' => 'archived']);
-        Inquiry::factory()->create(['name' => 'Inq 6', 'status' => 'diarsipkan']);
-
-        // Filter 'baru' and 'new' should both return 2 inquiries
-        $resBaru = $this->actingAs($this->admin)->get('/admin/inquiries?status=baru');
-        $resBaru->assertStatus(200);
-        $resBaru->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 2));
-
-        $resNew = $this->actingAs($this->admin)->get('/admin/inquiries?status=new');
-        $resNew->assertStatus(200);
-        $resNew->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 2));
-
-        // Filter 'dihubungi' and 'contacted'
-        $resDihubungi = $this->actingAs($this->admin)->get('/admin/inquiries?status=dihubungi');
-        $resDihubungi->assertStatus(200);
-        $resDihubungi->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 2));
-
-        // Filter 'all' and 'semua'
-        $resAll = $this->actingAs($this->admin)->get('/admin/inquiries?status=all');
-        $resAll->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 6));
-
-        $resSemua = $this->actingAs($this->admin)->get('/admin/inquiries?status=semua');
-        $resSemua->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 6));
-
-        // Filter non-existent status
-        $resNonExistent = $this->actingAs($this->admin)->get('/admin/inquiries?status=nonexistent_state');
-        $resNonExistent->assertStatus(200);
-        $resNonExistent->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 0));
-    }
-
-    /**
-     * Test inquiries search handles regex metacharacters, SQL wildcards, and HTML entities without error.
-     * Feature 12: Inquiries Index & Status Filter (R4)
-     */
-    public function test_inquiries_search_with_regex_metacharacters_sql_wildcards_and_html(): void
-    {
-        Inquiry::factory()->create([
-            'name' => 'Ir. Bambang & Rekan',
-            'email' => 'bambang.rekan@zen-garden.id',
-            'phone' => '+62 811-2345-6789',
-            'site_location' => 'Jimbaran [Zone 4]',
-            'message' => 'Proyek resor 100% ramah lingkungan <sustainable>',
-        ]);
-
-        // Search with SQL wildcard '%'
-        $resPercent = $this->actingAs($this->admin)->get('/admin/inquiries?search=100%');
-        $resPercent->assertStatus(200);
-        $resPercent->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 1));
-
-        // Search with brackets and special characters
-        $resBracket = $this->actingAs($this->admin)->get('/admin/inquiries?search=[Zone 4]');
-        $resBracket->assertStatus(200);
-        $resBracket->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 1));
-
-        // Search with HTML tag
-        $resHtml = $this->actingAs($this->admin)->get('/admin/inquiries?search=<sustainable>');
-        $resHtml->assertStatus(200);
-        $resHtml->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 1));
-
-        // Search with single quotes
-        $resQuotes = $this->actingAs($this->admin)->get("/admin/inquiries?search=' OR 1=1 --");
-        $resQuotes->assertStatus(200);
-        $resQuotes->assertInertia(fn (Assert $page) => $page->has('inquiries.data', 0));
-    }
-
-    /**
-     * Test inquiries status counts single-query aggregation accuracy.
-     * Feature 12: Inquiries Index & Status Filter (R4)
-     */
-    public function test_inquiries_single_query_status_counts_aggregation_accuracy(): void
-    {
-        Inquiry::factory()->count(3)->create(['status' => 'baru']);
-        Inquiry::factory()->count(2)->create(['status' => 'new']);
-        Inquiry::factory()->count(4)->create(['status' => 'dihubungi']);
-        Inquiry::factory()->count(1)->create(['status' => 'diarsipkan']);
-
-        $response = $this->actingAs($this->admin)->get('/admin/inquiries');
-
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
-            ->where('status_counts.all', 10)
-            ->where('status_counts.baru', 5)
-            ->where('status_counts.dihubungi', 4)
-            ->where('status_counts.diarsipkan', 1)
-        );
-    }
-
-    /**
-     * Test inquiry status update across complete workflow lifecycle.
-     * Feature 14: Inquiry Status Update (R4)
-     */
-    public function test_inquiry_status_update_complete_workflow_state_transitions(): void
-    {
-        $inquiry = Inquiry::factory()->create(['status' => 'baru']);
-
-        // 1. baru -> dihubungi
-        $res1 = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'dihubungi',
-        ]);
-        $res1->assertStatus(302);
-        $res1->assertSessionHas('success', 'Status pesan konsultasi berhasil diperbarui.');
-        $this->assertEquals('dihubungi', $inquiry->fresh()->status);
-
-        // 2. dihubungi -> diarsipkan
-        $res2 = $this->actingAs($this->admin)->put("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'diarsipkan',
-        ]);
-        $res2->assertStatus(302);
-        $this->assertEquals('diarsipkan', $inquiry->fresh()->status);
-
-        // 3. diarsipkan -> baru (re-open)
-        $res3 = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'baru',
-        ]);
-        $res3->assertStatus(302);
-        $this->assertEquals('baru', $inquiry->fresh()->status);
-
-        // 4. English alias support: baru -> contacted
-        $res4 = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-            'status' => 'contacted',
-        ]);
-        $res4->assertStatus(302);
-        $this->assertEquals('contacted', $inquiry->fresh()->status);
-    }
-
-    /**
-     * Test inquiry status update rejects invalid or arbitrary status strings.
-     * Feature 14: Inquiry Status Update (R4)
-     */
-    public function test_inquiry_status_update_rejects_disallowed_enum_values(): void
-    {
-        $inquiry = Inquiry::factory()->create(['status' => 'baru']);
-
-        $disallowed = ['completed', 'spam', 'deleted', 'pending', '', '123'];
-
-        foreach ($disallowed as $badStatus) {
-            $response = $this->actingAs($this->admin)->patch("/admin/inquiries/{$inquiry->id}", [
-                'status' => $badStatus,
-            ]);
-
-            $response->assertStatus(302);
-            $response->assertSessionHasErrors(['status']);
-        }
-
-        // Verify status remains unchanged
-        $this->assertEquals('baru', $inquiry->fresh()->status);
-    }
-
-    /**
-     * Test inquiry show returns full client details and 404 for invalid ID.
-     * Feature 13: Inquiry Detail View (R4)
-     */
-    public function test_inquiry_show_returns_full_attributes_and_404_on_invalid_id(): void
-    {
-        $inquiry = Inquiry::factory()->create([
-            'name' => 'Wayan Sukadana',
-            'email' => 'wayan@sukadana.bali',
-            'phone' => '081234567890',
-            'site_location' => 'Sanur, Denpasar Selatan',
-            'estimated_area' => '800 m²',
-            'budget_range' => 'Rp 500 jt - 1 M',
-            'message' => 'Desain lanskap taman tropis kontemporer.',
-            'status' => 'baru',
-        ]);
-
-        $response = $this->actingAs($this->admin)->get("/admin/inquiries/{$inquiry->id}");
-
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Inquiries/Show')
-            ->where('inquiry.id', $inquiry->id)
-            ->where('inquiry.name', 'Wayan Sukadana')
-            ->where('inquiry.email', 'wayan@sukadana.bali')
-            ->where('inquiry.site_location', 'Sanur, Denpasar Selatan')
-            ->where('inquiry.estimated_area', '800 m²')
-        );
-
-        // 404 on non-existent inquiry
-        $res404 = $this->actingAs($this->admin)->get('/admin/inquiries/999999');
-        $res404->assertStatus(404);
-    }
-
-    /**
-     * Test inquiry deletion removes record and flashes Indonesian success notice.
-     * Feature 15: Inquiry Deletion (R4)
-     */
-    public function test_inquiry_destroy_deletes_record_and_redirects_with_indonesian_flash(): void
-    {
-        $inquiry = Inquiry::factory()->create();
-
-        $response = $this->actingAs($this->admin)->delete("/admin/inquiries/{$inquiry->id}");
-
-        $response->assertStatus(302);
-        $response->assertRedirect('/admin/inquiries');
-        $response->assertSessionHas('success', 'Pesan konsultasi berhasil dihapus.');
-
-        $this->assertDatabaseMissing('inquiries', ['id' => $inquiry->id]);
     }
 
     /*
@@ -1352,9 +1107,13 @@ class ChallengerM5_1_WhiteboxHardeningTest extends TestCase
         $resMethod2 = $this->actingAs($this->admin)->get("/admin/project-images/{$img->id}");
         $resMethod2->assertStatus(405);
 
-        // POST on GET-only /admin/inquiries
-        $resMethod3 = $this->actingAs($this->admin)->post('/admin/inquiries', []);
+        // GET on POST-only /admin/projects/{project}/images/reorder
+        $resMethod3 = $this->actingAs($this->admin)->get("/admin/projects/{$project->id}/images/reorder");
         $resMethod3->assertStatus(405);
+
+        // Legacy /admin/inquiries endpoint removed (404)
+        $resRemoved = $this->actingAs($this->admin)->get('/admin/inquiries');
+        $resRemoved->assertStatus(404);
     }
 
     /**
