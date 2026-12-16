@@ -39,7 +39,7 @@ export default function MobileMenu({ isOpen, onClose, navItems = [], currentUrl 
                                     <Link
                                         href={item.href}
                                         onClick={onClose}
-                                        className={`py-2.5 px-4 min-h-[44px] flex items-center rounded-2xl transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
+                                        className={`py-2.5 px-4 min-h-[44px] flex items-center rounded-2xl transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${
                                             active
                                                 ? 'text-[#B0E454] font-semibold bg-[#224F10]/20 border border-[#B0E454]/40'
                                                 : 'text-[#EAFFD0]/75 hover:text-[#EAFFD0] hover:bg-[#224F10]/15 border border-transparent'
@@ -52,7 +52,7 @@ export default function MobileMenu({ isOpen, onClose, navItems = [], currentUrl 
                                             <Link
                                                 href="/projects?category=design"
                                                 onClick={onClose}
-                                                className={`py-2 px-3.5 min-h-[44px] rounded-xl text-xs transition-all duration-300 ease-out flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
+                                                className={`py-2 px-3.5 min-h-[44px] rounded-xl text-xs transition-all duration-300 ease-out flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${
                                                     currentCategory === 'design'
                                                         ? 'text-[#B0E454] font-semibold bg-[#224F10]/20 border border-[#B0E454]/40'
                                                         : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/15 border border-transparent'
@@ -64,7 +64,7 @@ export default function MobileMenu({ isOpen, onClose, navItems = [], currentUrl 
                                             <Link
                                                 href="/projects?category=construction"
                                                 onClick={onClose}
-                                                className={`py-2 px-3.5 min-h-[44px] rounded-xl text-xs transition-all duration-300 ease-out flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${
+                                                className={`py-2 px-3.5 min-h-[44px] rounded-xl text-xs transition-all duration-300 ease-out flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${
                                                     currentCategory === 'construction'
                                                         ? 'text-[#B0E454] font-semibold bg-[#224F10]/20 border border-[#B0E454]/40'
                                                         : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/15 border border-transparent'
@@ -82,14 +82,14 @@ export default function MobileMenu({ isOpen, onClose, navItems = [], currentUrl 
 
                     <div className="mt-6 pt-5 border-t border-[#EAFFD0]/15 flex flex-col space-y-3">
                         <span className="text-xs text-[#EAFFD0]/65 font-light text-center">
-                            Kyoto &middot; Z&uuml;rich &middot; Melbourne
+                            Kode Landscape Studio &middot; Bali, Indonesia
                         </span>
                         <Link
                             href="/contact"
                             onClick={onClose}
-                            className="w-full text-center min-h-[44px] flex items-center justify-center py-3 px-6 rounded-full bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40 font-semibold text-xs sm:text-sm hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                            className="w-full text-center min-h-[44px] flex items-center justify-center py-3 px-6 rounded-full bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40 font-semibold text-xs sm:text-sm hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                         >
-                            Konsultasi
+                            Consultation
                         </Link>
                     </div>
                 </motion.div>

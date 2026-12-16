@@ -415,7 +415,7 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
         $contact->assertStatus(200);
         $contact->assertInertia(fn (Assert $page) => $page
             ->component('Contact/Index')
-            ->has('studios', 3)
+            ->has('studios', 1)
             ->has('consultationDetails.leadTime')
             ->has('consultationDetails.minimumScale')
         );
@@ -997,8 +997,8 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
         $homeContent = file_get_contents(resource_path('js/Pages/Home/Index.jsx'));
         $this->assertStringContainsString('Mediating between architectural form and untamed nature.', $homeContent);
         $this->assertStringContainsString('Crafting living topographies, dry-stone masonry, and biodiverse botanical tapestries for generational private estates.', $homeContent);
-        $this->assertStringContainsString('Curated Sanctuaries', $homeContent);
-        $this->assertStringContainsString('The Three Botanical Pillars', $homeContent);
+        $this->assertStringContainsString('Kode Landscape Studio', $homeContent);
+        $this->assertStringContainsString('Our Studio Philosophy', $homeContent);
     }
 
     public function test_adv_studio_page_manifesto_credo_and_concept_steps_data_preservation(): void
@@ -1047,9 +1047,8 @@ class Tier5AdversarialHardeningTest extends E2ETestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Contact/Index')
-            ->where('studios.0.city', 'Kyoto Atelier')
-            ->where('studios.1.city', 'Zurich Studio')
-            ->where('studios.2.city', 'Melbourne Office')
+            ->where('studios.0.city', 'KODE LANDSCAPE STUDIO')
+            ->where('studios.0.email', 'kodelandscapestudio@gmail.com')
             ->where('consultationDetails.leadTime', 'Initial spatial masterplanning engagements typically begin 6 to 10 weeks post-commission.')
             ->where('consultationDetails.minimumScale', 'We welcome private residences, country retreats, and botanical estates from 150 m² to 50+ hectares.')
         );

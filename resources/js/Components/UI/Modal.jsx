@@ -59,7 +59,7 @@ export default function Modal({
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                                 aria-label="Close modal"
                             >
                                 <X className="w-5 h-5" />

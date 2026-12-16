@@ -70,7 +70,7 @@ export default function ImageGallery({ images = [] }) {
                             type="button"
                             onClick={() => setSelectedIndex(idx)}
                             aria-label={img.caption ? `Open gallery image: ${img.caption}` : `Open gallery image ${idx + 1}`}
-                            className="aspect-[4/3] w-full block text-left rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 cursor-pointer relative transition-all duration-500 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
+                            className="aspect-[4/3] w-full block text-left rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 cursor-pointer relative transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                         >
                             <img
                                 src={resolveImageUrl(img.image_path)}
@@ -126,7 +126,7 @@ export default function ImageGallery({ images = [] }) {
                                                     : (prev - 1 + safeImages.length) % safeImages.length
                                             );
                                         }}
-                                        className="absolute left-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#0D0D0D]/90 hover:bg-[#224F10] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 text-[#EAFFD0] rounded-full transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#0D0D0D]/90 hover:bg-[#224F10] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 text-[#EAFFD0] rounded-full transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                                         aria-label="Previous Image"
                                     >
                                         <ChevronLeft className="w-6 h-6" />
@@ -141,7 +141,7 @@ export default function ImageGallery({ images = [] }) {
                                                     : (prev + 1) % safeImages.length
                                             );
                                         }}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#0D0D0D]/90 hover:bg-[#224F10] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 text-[#EAFFD0] rounded-full transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#0D0D0D]/90 hover:bg-[#224F10] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 text-[#EAFFD0] rounded-full transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                                         aria-label="Next Image"
                                     >
                                         <ChevronRight className="w-6 h-6" />

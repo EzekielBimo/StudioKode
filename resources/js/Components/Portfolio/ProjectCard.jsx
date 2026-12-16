@@ -10,9 +10,9 @@ export default function ProjectCard({ project, priority = false, delay = 0 }) {
         <InView delay={delay} className="group">
             <Link
                 href={`/projects/${project.slug}`}
-                className="block rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 transition-all duration-500 ease-out overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                className="block rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 transition-all duration-300 ease-out overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
             >
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 transition-colors duration-500 ease-out">
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 transition-colors duration-300 ease-out">
                     <img
                         src={resolveImageUrl(project.cover_image)}
                         alt={project.title}

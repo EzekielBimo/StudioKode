@@ -4,9 +4,9 @@ import PublicLayout from '../../Layouts/PublicLayout';
 import InView from '../../Components/UI/InView';
 import Button from '../../Components/UI/Button';
 import { validateComposeMessage, sendComposeMessage } from '../../lib/formsubmit';
-import { MapPin, Mail, Phone, Clock, Send } from 'lucide-react';
+import { MapPin, Mail, Phone, Instagram, Send } from 'lucide-react';
 
-export default function ContactIndex({ studios = [], consultationDetails = {} }) {
+export default function ContactIndex({ studios = [] }) {
     const [form, setForm] = useState({
         from: '',
         subject: '',
@@ -68,17 +68,19 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
         }
     };
 
+    const primaryStudio = Array.isArray(studios) && studios.length > 0 ? studios[0] : null;
+
     return (
         <PublicLayout>
-            <Head title="Contact | Atelier Locations &amp; Direct Correspondence" />
+            <Head title="Contact | Studio Location &amp; Direct Correspondence" />
 
-            <div className="max-w-7xl mx-auto px-6 py-20 sm:py-28">
-                <InView className="max-w-3xl mb-16">
+            <div className="max-w-7xl mx-auto px-6 pt-10 pb-16 sm:pt-14 sm:pb-24">
+                <InView className="max-w-3xl mb-12 sm:mb-14">
                     <span className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
                         Direct Correspondence
                     </span>
-                    <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl text-[#EAFFD0] mt-2 tracking-tight">
-                        Consultation &amp; Atelier Offices
+                    <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.06] text-[#EAFFD0] mt-2 tracking-tight">
+                        Consultation &amp; Studio Location
                     </h1>
                     <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed max-w-2xl">
                         We take on a small number of residential sanctuaries and botanical masterplans each season so our principals can oversee every site directly.
@@ -87,8 +89,94 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
 
                 {/* Invariant: Exact string 'grid grid-cols-1 lg:grid-cols-12 gap-16' asserted in AST tests */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+                    {/* Studio Location (Above Compose Form) */}
+                    {primaryStudio && (
+                        <InView className="lg:col-span-12 rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 overflow-hidden text-sm text-[#EAFFD0] transition-colors duration-300 ease-out hover:border-[#B0E454]/40">
+                            <div className="px-6 sm:px-8 py-6 sm:py-7 border-b border-[#EAFFD0]/15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8">
+                                <div>
+                                    <span className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                                        Studio Location
+                                    </span>
+                                    <h2 className="font-serif text-2xl sm:text-3xl text-[#EAFFD0] mt-1 tracking-tight">
+                                        {primaryStudio.city}
+                                    </h2>
+                                </div>
+                                {primaryStudio.address && (
+                                    <div className="flex items-start lg:max-w-md text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
+                                        <MapPin
+                                            className="w-4 h-4 mr-2.5 shrink-0 mt-0.5 text-[#B0E454]"
+                                            aria-hidden="true"
+                                        />
+                                        <span>{primaryStudio.address}</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#EAFFD0]/15">
+                                {primaryStudio.phone && (
+                                    primaryStudio.whatsapp ? (
+                                        <a
+                                            href={`https://wa.me/${primaryStudio.whatsapp}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group px-6 sm:px-8 py-5 flex flex-col justify-center gap-1.5 min-h-[76px] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B0E454]"
+                                        >
+                                            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#B0E454] font-semibold">
+                                                <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                                WhatsApp
+                                            </span>
+                                            <span className="text-sm text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out">
+                                                {primaryStudio.phone}
+                                            </span>
+                                        </a>
+                                    ) : (
+                                        <div className="px-6 sm:px-8 py-5 flex flex-col justify-center gap-1.5 min-h-[76px]">
+                                            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#B0E454] font-semibold">
+                                                <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                                Phone
+                                            </span>
+                                            <span className="text-sm text-[#EAFFD0]">{primaryStudio.phone}</span>
+                                        </div>
+                                    )
+                                )}
+
+                                {primaryStudio.email && (
+                                    <a
+                                        href={`mailto:${primaryStudio.email}`}
+                                        className="group px-6 sm:px-8 py-5 flex flex-col justify-center gap-1.5 min-h-[76px] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B0E454]"
+                                    >
+                                        <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#B0E454] font-semibold">
+                                            <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                            Email
+                                        </span>
+                                        <span className="text-sm text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out break-all sm:break-normal">
+                                            {primaryStudio.email}
+                                        </span>
+                                    </a>
+                                )}
+
+                                {primaryStudio.instagram && (
+                                    <a
+                                        href={`https://instagram.com/${primaryStudio.instagram}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group px-6 sm:px-8 py-5 flex flex-col justify-center gap-1.5 min-h-[76px] hover:bg-[#224F10]/20 transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B0E454]"
+                                    >
+                                        <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#B0E454] font-semibold">
+                                            <Instagram className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                            Instagram
+                                        </span>
+                                        <span className="text-sm text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out">
+                                            @{primaryStudio.instagram}
+                                        </span>
+                                    </a>
+                                )}
+                            </div>
+                        </InView>
+                    )}
+
                     {/* Compose-Email Form */}
-                    <div className="lg:col-span-7 rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 overflow-hidden">
+                    <div className="lg:col-span-12 rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 overflow-hidden">
                         <InView>
                             <div className="px-6 sm:px-8 py-6 border-b border-[#EAFFD0]/15">
                                 <h2 className="font-serif text-2xl sm:text-3xl text-[#EAFFD0]">
@@ -140,7 +228,7 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                                         value="kodelandscapestudio@gmail.com"
                                         readOnly
                                         aria-readonly="true"
-                                        className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                        className="w-full min-h-[44px] bg-transparent border-0 px-2 text-sm text-[#EAFFD0] cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] rounded-lg"
                                     />
                                 </div>
 
@@ -165,7 +253,7 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                                             aria-describedby={
                                                 fieldErrors.from ? 'compose-from-error' : undefined
                                             }
-                                            className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                            className="w-full min-h-[44px] bg-transparent border-0 px-2 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] rounded-lg"
                                         />
                                     </div>
                                     {fieldErrors.from && (
@@ -202,7 +290,7 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                                                     ? 'compose-subject-error'
                                                     : undefined
                                             }
-                                            className="w-full min-h-[44px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                            className="w-full min-h-[44px] bg-transparent border-0 px-2 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] rounded-lg"
                                         />
                                     </div>
                                     {fieldErrors.subject && (
@@ -238,7 +326,7 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                                                 ? 'compose-message-error'
                                                 : undefined
                                         }
-                                        className="w-full min-h-[180px] bg-transparent border-0 p-0 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 leading-relaxed resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] rounded"
+                                        className="w-full min-h-[180px] bg-transparent border-0 px-2 py-1.5 text-sm text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 leading-relaxed resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] rounded-lg"
                                     />
                                     {fieldErrors.message && (
                                         <p
@@ -265,74 +353,6 @@ export default function ContactIndex({ studios = [], consultationDetails = {} })
                                     </Button>
                                 </div>
                             </form>
-                        </InView>
-                    </div>
-
-                    {/* Atelier Directory & Logistics */}
-                    <div className="lg:col-span-5 space-y-8">
-                        <InView className="space-y-6">
-                            <h2 className="font-serif text-2xl sm:text-3xl text-[#EAFFD0]">
-                                Studio Ateliers
-                            </h2>
-                            {(studios || []).map((atelier, i) => (
-                                <div
-                                    key={i}
-                                    className="rounded-2xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-6 space-y-2.5 text-sm text-[#EAFFD0] transition-colors duration-300 ease-out hover:border-[#B0E454]/40"
-                                >
-                                    <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#EAFFD0]">
-                                        {atelier.city}
-                                    </h3>
-                                    <div className="flex items-start text-xs text-[#EAFFD0]/75 font-light">
-                                        <MapPin
-                                            className="w-3.5 h-3.5 mr-2 shrink-0 mt-0.5 text-[#B0E454]"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{atelier.address}</span>
-                                    </div>
-                                    <div className="flex items-center text-xs text-[#EAFFD0]/75 font-light">
-                                        <Mail
-                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
-                                            aria-hidden="true"
-                                        />
-                                        <a
-                                            href={`mailto:${atelier.email}`}
-                                            className="inline-flex items-center min-h-[44px] hover:underline hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
-                                        >
-                                            {atelier.email}
-                                        </a>
-                                    </div>
-                                    <div className="flex items-center text-xs text-[#EAFFD0]/75 font-light">
-                                        <Phone
-                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{atelier.phone}</span>
-                                    </div>
-                                    <div className="flex items-center text-xs text-[#EAFFD0]/70 font-light">
-                                        <Clock
-                                            className="w-3.5 h-3.5 mr-2 shrink-0 text-[#B0E454]"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{atelier.hours}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </InView>
-
-                        {/* Consultation Guidelines */}
-                        <InView
-                            delay={0.1}
-                            className="rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 p-7 sm:p-9 space-y-3.5"
-                        >
-                            <h3 className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                                Commission Timeline
-                            </h3>
-                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
-                                {consultationDetails?.leadTime}
-                            </p>
-                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
-                                {consultationDetails?.minimumScale}
-                            </p>
                         </InView>
                     </div>
                 </div>

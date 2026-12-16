@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 
 const defaultVariants = {
     hidden: {
@@ -14,6 +14,14 @@ const defaultVariants = {
         transitionEnd: {
             filter: 'none',
         },
+    },
+};
+
+const reducedMotionVariants = {
+    visible: {
+        opacity: 1,
+        y: 0,
+        filter: 'none',
     },
 };
 
@@ -40,17 +48,20 @@ export default function InView({
 }) {
     const ref = useRef(null);
     const isInView = useInView(ref, viewOptions);
+    const shouldReduceMotion = useReducedMotion() === true;
 
     const MotionComponent = motion[as] || motion.div;
-    const resolvedTransition = delay > 0 ? { ...transition, delay } : transition;
-    const isVisible = isInView || initial === 'visible' || initial === false;
+    const resolvedTransition = shouldReduceMotion
+        ? { duration: 0 }
+        : (delay > 0 ? { ...transition, delay } : transition);
+    const isVisible = shouldReduceMotion || isInView || initial === 'visible' || initial === false;
 
     return (
         <MotionComponent
             ref={ref}
-            initial={initial}
+            initial={shouldReduceMotion ? false : initial}
             animate={isVisible ? 'visible' : 'hidden'}
-            variants={variants}
+            variants={shouldReduceMotion ? reducedMotionVariants : variants}
             transition={resolvedTransition}
             style={{
                 willChange: isVisible ? 'auto' : 'transform, opacity',

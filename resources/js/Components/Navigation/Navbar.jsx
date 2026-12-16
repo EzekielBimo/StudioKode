@@ -128,7 +128,7 @@ export default function Navbar() {
                                         <Link
                                             href={item.href}
                                             aria-haspopup="true"
-                                            className={`relative py-1 px-1 rounded-full transition-colors duration-300 ease-out inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${active
+                                            className={`relative py-1 px-1 rounded-full transition-colors duration-300 ease-out inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${active
                                                 ? 'text-[#EAFFD0] font-semibold'
                                                 : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0]'
                                                 }`}
@@ -145,7 +145,7 @@ export default function Navbar() {
                                             <div className="w-64 p-2.5 rounded-2xl bg-[#0D0D0D] border border-[#EAFFD0]/15 space-y-1">
                                                 <Link
                                                     href="/projects"
-                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'all'
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${activeCategory === 'all'
                                                         ? 'bg-[#224F10]/20 text-[#B0E454]'
                                                         : 'hover:bg-[#224F10]/15'
                                                         }`}
@@ -160,7 +160,7 @@ export default function Navbar() {
                                                 </Link>
                                                 <Link
                                                     href="/projects?category=design"
-                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'design'
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${activeCategory === 'design'
                                                         ? 'bg-[#224F10]/20 text-[#B0E454]'
                                                         : 'hover:bg-[#224F10]/15'
                                                         }`}
@@ -175,7 +175,7 @@ export default function Navbar() {
                                                 </Link>
                                                 <Link
                                                     href="/projects?category=construction"
-                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${activeCategory === 'construction'
+                                                    className={`flex flex-col p-3 rounded-xl transition-all duration-300 ease-out group/item focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${activeCategory === 'construction'
                                                         ? 'bg-[#224F10]/20 text-[#B0E454]'
                                                         : 'hover:bg-[#224F10]/15'
                                                         }`}
@@ -197,7 +197,7 @@ export default function Navbar() {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`relative py-0.5 px-1 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] ${active
+                                    className={`relative py-1 px-1 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D] ${active
                                         ? 'text-[#EAFFD0] font-semibold'
                                         : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0]'
                                         }`}
@@ -217,9 +217,9 @@ export default function Navbar() {
                         <div className="hidden md:flex items-center">
                             <Link
                                 href="/contact"
-                                className="px-4 sm:px-5 py-2 rounded-full bg-[#224F10] text-[#EAFFD0] text-xs font-semibold border border-[#B0E454]/40 hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                className="px-4 sm:px-5 py-2 rounded-full bg-[#224F10] text-[#EAFFD0] text-xs font-semibold border border-[#B0E454]/40 hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                             >
-                                Konsultasi
+                                Consultation
                             </Link>
                         </div>
 
@@ -229,7 +229,7 @@ export default function Navbar() {
                             onClick={() => setMobileOpen(!mobileOpen)}
                             aria-expanded={mobileOpen}
                             aria-controls="mobile-navigation"
-                            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0] hover:text-[#B0E454] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0] hover:text-[#B0E454] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                             aria-label="Toggle navigation menu"
                         >
                             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}

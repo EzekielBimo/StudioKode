@@ -332,7 +332,7 @@ class ThemeTransformationTest extends TestCase
     public function test_public_pages_preserve_structural_grids_and_responsive_containers(): void
     {
         $publicPages = [
-            'Home/Index.jsx' => ['max-w-7xl', 'grid-cols-2 md:grid-cols-4'],
+            'Home/Index.jsx' => ['max-w-7xl', 'grid-cols-1 md:grid-cols-3'],
             'Projects/Index.jsx' => ['max-w-7xl', 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3', 'gap-8'],
             'Projects/Show.jsx' => ['max-w-7xl', 'grid-cols-2 md:grid-cols-4'],
             'Studio/Index.jsx' => ['max-w-7xl', 'grid-cols-1 md:grid-cols-2'],

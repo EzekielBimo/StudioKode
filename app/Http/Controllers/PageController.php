@@ -145,25 +145,13 @@ class PageController extends Controller
     {
         $studios = [
             [
-                'city' => 'Kyoto Atelier',
-                'address' => 'Kamigamo Sanctuary, Kita-ku, Kyoto 603-8047, Japan',
-                'email' => 'kyoto@studiokode.design',
-                'phone' => '+81 75 700 8921',
-                'hours' => 'Tue — Sat, 09:00 – 17:00 JST',
-            ],
-            [
-                'city' => 'Zurich Studio',
-                'address' => 'Seestrasse 142, 8002 Zürich, Switzerland',
-                'email' => 'zurich@studiokode.design',
-                'phone' => '+41 44 288 3310',
-                'hours' => 'Mon — Fri, 08:30 – 18:00 CET',
-            ],
-            [
-                'city' => 'Melbourne Office',
-                'address' => '42 Flinders Lane, Melbourne VIC 3000, Australia',
-                'email' => 'melbourne@studiokode.design',
-                'phone' => '+61 3 9654 2200',
-                'hours' => 'Mon — Fri, 09:00 – 17:30 AEST',
+                'city' => 'KODE LANDSCAPE STUDIO',
+                'address' => 'Jl. Tanah Lot, Pandak Gede, Kec. Kediri, Kabupaten Tabanan, Bali 82121, Indonesia',
+                'email' => 'kodelandscapestudio@gmail.com',
+                'phone' => '082188336577 (Fransisco Richardo)',
+                'whatsapp' => '6282188336577',
+                'instagram' => 'kodelandscape',
+                'hours' => '',
             ],
         ];
 

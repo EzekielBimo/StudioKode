@@ -45,3 +45,47 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+@keyframes marquee-left {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes marquee-right {
+    from {
+        transform: translate3d(-50%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.portfolio-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+.portfolio-marquee-left {
+    animation: marquee-left var(--marquee-duration, 44s) linear infinite;
+}
+
+.portfolio-marquee-right {
+    animation: marquee-right var(--marquee-duration, 48s) linear infinite;
+}
+
+.portfolio-marquee-row:hover .portfolio-marquee-track,
+.portfolio-marquee-row:focus-within .portfolio-marquee-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portfolio-marquee-left,
+    .portfolio-marquee-right {
+        animation: none;
+    }
+}

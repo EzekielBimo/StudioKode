@@ -4,6 +4,7 @@ import PublicLayout from '../../Layouts/PublicLayout';
 import ProjectCard from '../../Components/Portfolio/ProjectCard';
 import FilterBar from '../../Components/Portfolio/FilterBar';
 import InView from '../../Components/UI/InView';
+import Button from '../../Components/UI/Button';
 
 export default function ProjectsIndex({
     projects = [],
@@ -110,57 +111,47 @@ export default function ProjectsIndex({
         <PublicLayout>
             <Head title="Architectural Sanctuaries Portfolio" />
 
-            <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20">
+            <div className="max-w-7xl mx-auto px-6 pt-10 pb-16 sm:pt-14 sm:pb-24">
                 <InView className="max-w-2xl mb-10">
                     <span className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
                         Our Portfolio
                     </span>
-                    <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#EAFFD0] mt-2 tracking-tight">
+                    <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.06] text-[#EAFFD0] mt-2 tracking-tight">
                         Botanical Sanctuaries &amp; Living Architecture
                     </h1>
-                    <p className="mt-4 text-base text-[#EAFFD0]/75 font-light leading-relaxed">
+                    <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed">
                         Each garden is conceived as a long-term ecological intervention, responding to microclimates, geological substrates, and contemplative spatial flow.
                     </p>
                 </InView>
 
                 {/* Category Switcher Tabs */}
-                <div className="mb-6 flex flex-wrap items-center gap-3">
-                    <div
-                        role="tablist"
-                        aria-label="Filter projects by discipline"
-                        className="inline-flex p-1.5 rounded-full bg-[#224F10]/15 border border-[#EAFFD0]/15 max-w-full overflow-x-auto no-scrollbar scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain"
-                    >
-                        {categoryTabs.map((tab) => {
-                            const isSelected = activeCategory === tab.id;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    role="tab"
-                                    type="button"
-                                    aria-selected={isSelected}
-                                    onClick={() => handleCategoryChange(tab.id)}
-                                    className={`relative px-5 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-widest transition-all duration-300 ease-out whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] flex items-center gap-2 cursor-pointer shrink-0 ${
-                                        isSelected
-                                            ? 'bg-[#224F10] text-[#EAFFD0] border border-[#B0E454]/40 font-semibold'
-                                            : 'text-[#EAFFD0]/70 hover:text-[#EAFFD0] hover:bg-[#224F10]/20 border border-transparent font-medium'
-                                    }`}
-                                >
-                                    <span>{tab.label}</span>
-                                    {typeof tab.count === 'number' && (
-                                        <span
-                                            className={`text-[10px] px-2 py-0.5 rounded-full transition-colors duration-300 ease-out ${
-                                                isSelected
-                                                    ? 'bg-[#B0E454]/20 text-[#B0E454] font-semibold'
-                                                    : 'bg-[#224F10]/20 text-[#EAFFD0]/70'
-                                            }`}
-                                        >
-                                            {tab.count}
-                                        </span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
+                <div
+                    role="tablist"
+                    aria-label="Filter projects by discipline"
+                    className="mb-6 flex flex-wrap items-center gap-2.5 sm:gap-3"
+                >
+                    {categoryTabs.map((tab) => {
+                        const isSelected = activeCategory === tab.id;
+                        return (
+                            <Button
+                                key={tab.id}
+                                role="tab"
+                                type="button"
+                                aria-selected={isSelected}
+                                variant={isSelected ? 'primary' : 'secondary'}
+                                size="sm"
+                                onClick={() => handleCategoryChange(tab.id)}
+                                className="px-5 py-2.5 whitespace-nowrap cursor-pointer"
+                            >
+                                <span>{tab.label}</span>
+                                {typeof tab.count === 'number' && (
+                                    <span className="tabular-nums opacity-70">
+                                        {tab.count}
+                                    </span>
+                                )}
+                            </Button>
+                        );
+                    })}
                 </div>
 
                 <FilterBar
@@ -188,8 +179,9 @@ export default function ProjectsIndex({
                             <p className="font-serif text-xl text-[#EAFFD0]">
                                 No sanctuaries found matching your criteria.
                             </p>
-                            <button
-                                type="button"
+                            <Button
+                                variant="primary"
+                                size="md"
                                 onClick={() => {
                                     if (searchTimeoutRef.current) {
                                         clearTimeout(searchTimeoutRef.current);
@@ -198,10 +190,10 @@ export default function ProjectsIndex({
                                     setSortOption('newest');
                                     router.get('/projects', { search: '', sort: 'newest' });
                                 }}
-                                className="mt-6 inline-flex items-center min-h-[44px] px-6 py-2.5 rounded-full border border-[#B0E454]/40 hover:border-[#B0E454] bg-[#224F10] hover:bg-[#B0E454] text-xs uppercase tracking-widest font-semibold text-[#EAFFD0] hover:text-[#0D0D0D] transition-all duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                                className="mt-6"
                             >
                                 Reset Search &amp; Filters
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>

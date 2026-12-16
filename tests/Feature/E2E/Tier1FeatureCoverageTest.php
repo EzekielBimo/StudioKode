@@ -156,12 +156,10 @@ class Tier1FeatureCoverageTest extends E2ETestCase
         $footer = file_get_contents(resource_path('js/Components/Navigation/Footer.jsx'));
 
         $this->assertStringContainsString('StudioKode', $footer);
-        $this->assertStringContainsString('Kyoto', $footer);
-        $this->assertTrue(
-            str_contains($footer, 'Z&uuml;rich') || str_contains($footer, 'Zurich') || str_contains($footer, 'Zürich'),
-            'Footer must reference Zurich atelier'
-        );
-        $this->assertStringContainsString('Melbourne', $footer);
+        $this->assertStringContainsString('Bali 82121, Indonesia', $footer);
+        $this->assertStringContainsString('kodelandscapestudio@gmail.com', $footer);
+        $this->assertStringContainsString('082188336577', $footer);
+        $this->assertStringContainsString('@kodelandscape', $footer);
         foreach (['/', '/projects', '/studio', '/contact'] as $route) {
             $this->assertStringContainsString($route, $footer);
         }
@@ -363,13 +361,9 @@ class Tier1FeatureCoverageTest extends E2ETestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Contact/Index')
-            ->has('studios', 3)
-            ->where('studios.0.city', 'Kyoto Atelier')
-            ->where('studios.0.email', 'kyoto@studiokode.design')
-            ->where('studios.1.city', 'Zurich Studio')
-            ->where('studios.1.email', 'zurich@studiokode.design')
-            ->where('studios.2.city', 'Melbourne Office')
-            ->where('studios.2.email', 'melbourne@studiokode.design')
+            ->has('studios', 1)
+            ->where('studios.0.city', 'KODE LANDSCAPE STUDIO')
+            ->where('studios.0.email', 'kodelandscapestudio@gmail.com')
             ->has('consultationDetails.leadTime')
             ->has('consultationDetails.minimumScale')
         );

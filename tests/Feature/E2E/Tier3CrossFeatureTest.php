@@ -110,7 +110,7 @@ class Tier3CrossFeatureTest extends E2ETestCase
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Contact/Index')
-                ->has('studios', 3)
+                ->has('studios', 1)
                 ->has('consultationDetails.leadTime')
                 ->has('consultationDetails.minimumScale')
             );
@@ -302,7 +302,7 @@ class Tier3CrossFeatureTest extends E2ETestCase
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Contact/Index')
-                ->has('studios', 3)
+                ->has('studios', 1)
                 ->has('consultationDetails.leadTime')
             );
 

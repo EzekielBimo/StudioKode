@@ -24,13 +24,9 @@ class ContactComposeFormTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Contact/Index')
-            ->has('studios', 3)
-            ->where('studios.0.city', 'Kyoto Atelier')
-            ->where('studios.0.email', 'kyoto@studiokode.design')
-            ->where('studios.1.city', 'Zurich Studio')
-            ->where('studios.1.email', 'zurich@studiokode.design')
-            ->where('studios.2.city', 'Melbourne Office')
-            ->where('studios.2.email', 'melbourne@studiokode.design')
+            ->has('studios', 1)
+            ->where('studios.0.city', 'KODE LANDSCAPE STUDIO')
+            ->where('studios.0.email', 'kodelandscapestudio@gmail.com')
             ->has('consultationDetails.leadTime')
             ->has('consultationDetails.minimumScale')
         );

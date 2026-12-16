@@ -227,7 +227,7 @@ class ChallengerM1_2_RouteContractTest extends TestCase
 
         $this->get('/contact')->assertInertia(fn (Assert $page) => $page
             ->component('Contact/Index')
-            ->has('studios', 3)
+            ->has('studios', 1)
             ->has('consultationDetails.leadTime')
             ->has('consultationDetails.minimumScale')
         );

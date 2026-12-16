@@ -1,80 +1,166 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
+import { Instagram, Mail, Phone } from 'lucide-react';
 
 export default function Footer() {
+    const linkClass =
+        'inline-block py-1 text-sm text-[#EAFFD0]/75 hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]';
+
+    const socialClass =
+        'min-h-[44px] min-w-[44px] w-11 h-11 rounded-full bg-[#EAFFD0] text-[#0D0D0D] hover:bg-[#B0E454] inline-flex items-center justify-center transition-all duration-300 ease-out active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]';
+
     return (
-        <footer className="mt-auto bg-[#0D0D0D] text-[#EAFFD0] py-16 border-t border-[#EAFFD0]/15">
-            <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
-                {/* Brand Manifesto */}
-                <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                        <picture className="flex items-center">
-                            <source srcSet="/assets/logo/kode-logo.webp" type="image/webp" />
-                            <img
-                                src="/assets/logo/kode-logo.png"
-                                alt="StudioKode Logo"
-                                className="h-8 sm:h-9 w-auto object-contain flex-shrink-0"
-                                width="1024"
-                                height="409"
-                                loading="lazy"
-                            />
-                        </picture>
+        <footer className="mt-auto bg-[#0D0D0D] text-[#EAFFD0] border-t border-[#EAFFD0]/15 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-6 pt-16 sm:pt-20 pb-0">
+                    {/* Top Columns (Matched to Reference Layout) */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+                        {/* Studio */}
+                        <div>
+                            <h4 className="text-sm font-semibold text-[#EAFFD0] mb-4">
+                                Studio
+                            </h4>
+                            <ul className="space-y-1.5 font-light">
+                                <li>
+                                    <Link href="/" className={linkClass}>Home</Link>
+                                </li>
+                                <li>
+                                    <Link href="/studio" className={linkClass}>About Us</Link>
+                                </li>
+                                <li>
+                                    <Link href="/studio" className={linkClass}>Philosophy</Link>
+                                </li>
+                                <li>
+                                    <Link href="/contact" className={linkClass}>Contact</Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Portfolio */}
+                        <div>
+                            <h4 className="text-sm font-semibold text-[#EAFFD0] mb-4">
+                                Portfolio
+                            </h4>
+                            <ul className="space-y-1.5 font-light">
+                                <li>
+                                    <Link href="/projects" className={linkClass}>All Works</Link>
+                                </li>
+                                <li>
+                                    <Link href="/projects?category=design" className={linkClass}>Project Design</Link>
+                                </li>
+                                <li>
+                                    <Link href="/projects?category=construction" className={linkClass}>Project Construction</Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Practice */}
+                        <div>
+                            <h4 className="text-sm font-semibold text-[#EAFFD0] mb-4">
+                                Practice
+                            </h4>
+                            <ul className="space-y-1.5 font-light">
+                                <li>
+                                    <Link href="/studio" className={linkClass}>Design &amp; Build</Link>
+                                </li>
+                                <li>
+                                    <Link href="/studio" className={linkClass}>Concept to Creation</Link>
+                                </li>
+                                <li>
+                                    <Link href="/contact" className={linkClass}>Consultation</Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Contact */}
+                        <div>
+                            <h4 className="text-sm font-semibold text-[#EAFFD0] mb-4">
+                                Contact
+                            </h4>
+                            <ul className="space-y-1.5 font-light">
+                                <li>
+                                    <a
+                                        href="mailto:kodelandscapestudio@gmail.com"
+                                        className={`${linkClass} break-all sm:break-normal`}
+                                    >
+                                        kodelandscapestudio@gmail.com
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://wa.me/6282188336577"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={linkClass}
+                                    >
+                                        082188336577 (Fransisco Richardo)
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://instagram.com/kodelandscape"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={linkClass}
+                                    >
+                                        @kodelandscape
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                    <p className="text-sm text-[#EAFFD0]/70 leading-relaxed font-light">
-                        Landscape architecture and botanical sanctuaries balancing living topography, tactile materiality, and ecological permanence.
-                    </p>
-                </div>
 
-                {/* Navigation */}
-                <div>
-                    <h4 className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold mb-4">
-                        Navigation
-                    </h4>
-                    <ul className="space-y-2.5 text-sm text-[#EAFFD0]/75 font-light">
-                        <li>
-                            <Link href="/" className="hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]">Home</Link>
-                        </li>
-                        <li>
-                            <Link href="/projects" className="hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]">Portfolio</Link>
-                        </li>
-                        <li>
-                            <Link href="/studio" className="hover:text-[#B0E454] transition-colors duration-300 ease-out rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]">Studio Philosophy</Link>
-                        </li>
-                    </ul>
-                </div>
+                    {/* Hairline Divider + Address, Copyright & Social Circles */}
+                    <div className="mt-14 pt-8 border-t border-[#EAFFD0]/20 flex flex-col md:flex-row md:items-start justify-between gap-6">
+                        <div className="space-y-4 text-sm text-[#EAFFD0]/85 font-normal max-w-lg">
+                            <p className="leading-relaxed">
+                                KODE LANDSCAPE STUDIO, Jl. Tanah Lot, Pandak Gede, Kec. Kediri, Kabupaten Tabanan, Bali 82121, Indonesia.
+                            </p>
+                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75">
+                                &copy; {new Date().getFullYear()} StudioKode. All rights reserved.
+                            </p>
+                        </div>
 
-                {/* Ateliers */}
-                <div>
-                    <h4 className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold mb-4">
-                        Ateliers
-                    </h4>
-                    <div className="text-sm text-[#EAFFD0]/75 font-light leading-relaxed space-y-1">
-                        <span className="block">Kyoto: Kamigamo Sanctuary</span>
-                        <span className="block">Z&uuml;rich: Seestrasse 142</span>
-                        <span className="block">Melbourne: Flinders Lane</span>
+                        <div className="flex items-center gap-3 shrink-0">
+                            <a
+                                href="https://instagram.com/kodelandscape"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram StudioKode"
+                                className={socialClass}
+                            >
+                                <Instagram className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                            <a
+                                href="https://wa.me/6282188336577"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="WhatsApp StudioKode"
+                                className={socialClass}
+                            >
+                                <Phone className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                            <a
+                                href="mailto:kodelandscapestudio@gmail.com"
+                                aria-label="Email StudioKode"
+                                className={socialClass}
+                            >
+                                <Mail className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                        </div>
                     </div>
-                </div>
 
-                {/* Consultations */}
-                <div>
-                    <h4 className="text-xs uppercase tracking-widest text-[#B0E454] font-semibold mb-4">
-                        Consultations
-                    </h4>
-                    <p className="text-sm text-[#EAFFD0]/70 font-light leading-relaxed mb-4">
-                        Consultations by private appointment for architectural estates and residences.
-                    </p>
-                    <Link
-                        href="/contact"
-                        className="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-full border border-[#B0E454]/40 text-xs uppercase tracking-wider font-semibold text-[#EAFFD0] bg-[#224F10] hover:bg-[#B0E454] hover:border-[#B0E454] hover:text-[#0D0D0D] active:scale-[0.98] transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                    {/* Bottom Oversized Poppins Bold Brand Watermark (Matched to Reference) */}
+                    <div
+                        aria-hidden="true"
+                        className="w-full overflow-hidden select-none pointer-events-none pt-10 sm:pt-12"
                     >
-                        Initiate Consultation
-                    </Link>
-                </div>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-[#EAFFD0]/10 flex flex-col md:flex-row items-center justify-between text-xs text-[#EAFFD0]/65 font-light">
-                <p>&copy; {new Date().getFullYear()} StudioKode Landscape Architecture. All rights reserved.</p>
-                <p className="mt-2 md:mt-0">Botanical Architecture &amp; Spatial Ecology</p>
+                        <span
+                            style={{ fontFamily: "'Poppins', sans-serif" }}
+                            className="block w-full text-center font-bold tracking-[-0.03em] leading-[1.08] pt-2 bg-gradient-to-b from-[#EAFFD0]/25 via-[#EAFFD0]/10 to-transparent bg-clip-text text-transparent text-[15vw] xl:text-[202px] whitespace-nowrap -mb-[0.14em]"
+                        >
+                            StudioKode
+                        </span>
+                    </div>
             </div>
         </footer>
     );
