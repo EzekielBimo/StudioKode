@@ -74,9 +74,19 @@ export default function AdminLayout({ title, children }) {
             <div className="md:hidden bg-[#0D0D0D] text-[#EAFFD0] border-b border-[#EAFFD0]/15 rounded-b-2xl px-4 py-3 flex items-center justify-between sticky top-0 z-40">
                 <Link
                     href="/admin"
-                    className="flex items-center space-x-2 min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                    className="flex items-center space-x-2.5 min-h-[44px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                 >
-                    <span className="font-serif text-xl tracking-tight text-[#EAFFD0]">{id.brand.name}</span>
+                    <picture className="flex items-center">
+                        <source srcSet="/assets/logo/kode-logo.webp" type="image/webp" />
+                        <img
+                            src="/assets/logo/kode-logo.png"
+                            alt={id.brand.name}
+                            className="h-5 w-auto object-contain"
+                            width="1024"
+                            height="409"
+                        />
+                    </picture>
+                    <span className="sr-only">{id.brand.name}</span>
                     <span className="text-[9px] uppercase tracking-widest text-[#B0E454] bg-[#224F10]/20 px-2.5 py-0.5 rounded-full border border-[#B0E454]/40">
                         Admin
                     </span>
@@ -108,9 +118,17 @@ export default function AdminLayout({ title, children }) {
                         <div>
                             <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#EAFFD0]/15">
                                 <div>
-                                    <span className="font-serif text-2xl tracking-tight text-[#EAFFD0]">
-                                        {id.brand.name}
-                                    </span>
+                                    <picture className="block mb-1.5">
+                                        <source srcSet="/assets/logo/kode-logo.webp" type="image/webp" />
+                                        <img
+                                            src="/assets/logo/kode-logo.png"
+                                            alt={id.brand.name}
+                                            className="h-6 w-auto object-contain"
+                                            width="1024"
+                                            height="409"
+                                        />
+                                    </picture>
+                                    <span className="sr-only">{id.brand.name}</span>
                                     <p className="text-[9px] uppercase tracking-[0.2em] text-[#B0E454]">
                                         {id.brand.admin_panel}
                                     </p>
@@ -198,9 +216,17 @@ export default function AdminLayout({ title, children }) {
                             href="/admin"
                             className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                         >
-                            <span className="font-serif text-2xl tracking-tight text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out block">
-                                {id.brand.name}
-                            </span>
+                            <picture className="block mb-2">
+                                <source srcSet="/assets/logo/kode-logo.webp" type="image/webp" />
+                                <img
+                                    src="/assets/logo/kode-logo.png"
+                                    alt={id.brand.name}
+                                    className="h-7 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                                    width="1024"
+                                    height="409"
+                                />
+                            </picture>
+                            <span className="sr-only">{id.brand.name}</span>
                             <span className="text-[9px] uppercase tracking-[0.25em] text-[#B0E454] font-medium block mt-1">
                                 {id.brand.admin_panel}
                             </span>

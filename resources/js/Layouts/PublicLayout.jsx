@@ -7,7 +7,8 @@ import LoadingScreen from '../Components/UI/LoadingScreen';
 export default function PublicLayout({ children }) {
     const { flash } = usePage().props;
     const { url } = usePage();
-    const isHome = (url || '').split('?')[0].split('#')[0] === '/';
+    const pathname = (url || '').split('?')[0].split('#')[0];
+    const hasFullBleedHero = pathname === '/' || pathname === '/studio';
 
     return (
         <div className="min-h-screen flex flex-col bg-[#0D0D0D] text-[#EAFFD0] font-sans selection:bg-[#224F10] selection:text-[#EAFFD0]">
@@ -40,7 +41,7 @@ export default function PublicLayout({ children }) {
                 </div>
             )}
 
-            <main className={`flex-1 ${isHome ? '' : 'pt-20 sm:pt-24'}`}>{children}</main>
+            <main className={`flex-1 ${hasFullBleedHero ? '' : 'pt-20 sm:pt-24'}`}>{children}</main>
 
             <Footer />
         </div>

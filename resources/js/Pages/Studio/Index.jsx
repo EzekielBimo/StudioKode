@@ -70,30 +70,48 @@ export default function StudioIndex({
             <Head title="Studio Profile | Kode Landscape Studio | Tropical Design & Build" />
 
             {/* Header / Hero */}
-            <section className="max-w-7xl mx-auto px-6 pt-10 pb-14 sm:pt-14 sm:pb-20">
-                <InView className="max-w-4xl space-y-8">
-                    <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                        Kode Landscape Studio &middot; Bali, Indonesia
-                    </span>
-                    <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#EAFFD0] tracking-tight leading-[1.05]">
-                        Architecture Born From Ground, Climate &amp; Tropical Topography
-                    </h1>
-                    <p className="text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed max-w-3xl">
-                        {studio?.manifesto || 'We believe in design and build as a unified process, creating landscapes that grow naturally from their environment. Rooted in the essence of place, local culture, and the people who inhabit it, our landscapes are made to belong, to endure, and to grow alongside the lives within them.'}
-                    </p>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
-                        <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
-                            Book Consultation
-                        </Button>
-                        <Button href="/projects" variant="secondary" size="lg" className="w-full sm:w-auto">
-                            View Selected Works
-                        </Button>
-                    </div>
-                </InView>
+            <section className="relative min-h-[100svh] flex items-center bg-[#0D0D0D] text-[#EAFFD0] overflow-hidden rounded-b-3xl">
+                <div className="absolute inset-0 overflow-hidden rounded-b-3xl">
+                    <img
+                        src="/assets/backgrounds/studio-hero.jpg"
+                        alt="Kode Landscape Studio tropical courtyard"
+                        className="w-full h-full object-cover object-center"
+                        width="1024"
+                        height="576"
+                        fetchpriority="high"
+                        loading="eager"
+                        decoding="async"
+                    />
+                    {/* Darkening layer for enhanced headline legibility */}
+                    <div className="absolute inset-0 bg-[#0D0D0D]/55 pointer-events-none" aria-hidden="true" />
+                    {/* Atmospheric gradient overlay calibrated for image vibrancy & high text legibility */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0D0D0D]/70 via-[#224F10]/20 to-[#0D0D0D]/95 pointer-events-none" aria-hidden="true" />
+                </div>
+                <div className="relative w-full max-w-7xl mx-auto px-6 pt-14 pb-16 sm:pt-16 sm:pb-20">
+                    <InView initial="visible" className="w-full max-w-4xl space-y-8 pt-10 sm:pt-14">
+                        <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                            Kode Landscape Studio &middot; Bali, Indonesia
+                        </span>
+                        <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#EAFFD0] tracking-tight leading-[1.05]">
+                            Architecture Born From Ground, Climate &amp; Tropical Topography
+                        </h1>
+                        <p className="text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed max-w-3xl">
+                            {studio?.manifesto || 'We believe in design and build as a unified process, creating landscapes that grow naturally from their environment. Rooted in the essence of place, local culture, and the people who inhabit it, our landscapes are made to belong, to endure, and to grow alongside the lives within them.'}
+                        </p>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                            <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
+                                Book Consultation
+                            </Button>
+                            <Button href="/projects" variant="secondary" size="lg" className="w-full sm:w-auto">
+                                View Selected Works
+                            </Button>
+                        </div>
+                    </InView>
+                </div>
             </section>
 
             {/* About Us Section */}
-            <section className="bg-[#224F10]/15 border-y border-[#EAFFD0]/15 text-[#EAFFD0] py-16 sm:py-24">
+            <section className="bg-[#0D0D0D] text-[#EAFFD0] py-16 sm:py-24">
                 <div className="max-w-7xl mx-auto px-6">
                     <InView className="max-w-2xl mb-12 sm:mb-14">
                         <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
@@ -119,7 +137,7 @@ export default function StudioIndex({
                         </InView>
 
                         {/* Dossier Card Column */}
-                        <InView delay={0.2} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-6">
+                        <InView delay={0.2} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-6">
                             <div className="border-b border-[#EAFFD0]/15 pb-6">
                                 <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">Studio Dossier</span>
                                 <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] mt-1 leading-snug">Tropical Practice &amp; Build</h3>
@@ -157,43 +175,45 @@ export default function StudioIndex({
             </section>
 
             {/* Our Philosophy Section */}
-            <section className="max-w-7xl mx-auto px-6 py-16 sm:py-24">
-                <InView className="max-w-3xl mb-12 sm:mb-14">
-                    <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                        Core Principles
-                    </span>
-                    <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-[#EAFFD0] mt-2">
-                        Our Philosophy
-                    </h2>
-                    <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed">
-                        We believe in design and build as a unified process, creating landscapes that grow naturally from their environment, beginning each project with a deep understanding of the land; its form, climate, and natural rhythms. Rooted in the essence of place, local culture, and the people who inhabit it, every landscape is shaped with its own identity and soul.
-                    </p>
-                </InView>
+            <section className="bg-[#224F10]/15 border-y border-[#EAFFD0]/15 text-[#EAFFD0] py-16 sm:py-24">
+                <div className="max-w-7xl mx-auto px-6">
+                    <InView className="max-w-3xl mb-12 sm:mb-14">
+                        <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                            Core Principles
+                        </span>
+                        <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-[#EAFFD0] mt-2">
+                            Our Philosophy
+                        </h2>
+                        <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed">
+                            We believe in design and build as a unified process, creating landscapes that grow naturally from their environment, beginning each project with a deep understanding of the land; its form, climate, and natural rhythms. Rooted in the essence of place, local culture, and the people who inhabit it, every landscape is shaped with its own identity and soul.
+                        </p>
+                    </InView>
 
-                {/* Featured Credo Banner */}
-                <InView delay={0.1} className="rounded-3xl border border-[#B0E454]/40 bg-[#224F10]/20 p-7 sm:p-10 mb-12 sm:mb-14 text-[#EAFFD0]">
-                    <blockquote className="font-serif text-xl sm:text-2xl md:text-3xl text-[#EAFFD0] italic leading-relaxed">
-                        &ldquo;We do not impose design; we allow the landscape to guide the process. Every detail is crafted with care, ensuring beauty and function evolve together over time. Our landscapes are made to belong, to endure, and to grow alongside the lives within them.&rdquo;
-                    </blockquote>
-                    <p className="mt-5 text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                        Kode Landscape Studio Creed
-                    </p>
-                </InView>
+                    {/* Featured Credo Banner */}
+                    <InView delay={0.1} className="rounded-3xl border border-[#B0E454]/40 bg-[#0D0D0D] p-7 sm:p-10 mb-12 sm:mb-14 text-[#EAFFD0]">
+                        <blockquote className="font-serif text-xl sm:text-2xl md:text-3xl text-[#EAFFD0] italic leading-relaxed">
+                            &ldquo;We do not impose design; we allow the landscape to guide the process. Every detail is crafted with care, ensuring beauty and function evolve together over time. Our landscapes are made to belong, to endure, and to grow alongside the lives within them.&rdquo;
+                        </blockquote>
+                        <p className="mt-5 text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                            Kode Landscape Studio Creed
+                        </p>
+                    </InView>
 
-                {/* Philosophy Pillars Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                    {activePhilosophy.map((item, i) => (
-                        <InView key={i} delay={i * 0.1} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-3 hover:border-[#B0E454]/40 transition-all duration-300 ease-out">
-                            <span className="font-serif text-3xl text-[#B0E454] font-normal block">{item.number}</span>
-                            <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] leading-snug">{item.title}</h3>
-                            <p className="text-sm text-[#EAFFD0]/75 font-light leading-relaxed">{item.description}</p>
-                        </InView>
-                    ))}
+                    {/* Philosophy Pillars Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                        {activePhilosophy.map((item, i) => (
+                            <InView key={i} delay={i * 0.1} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-3 hover:border-[#B0E454]/40 transition-all duration-300 ease-out">
+                                <span className="font-serif text-3xl text-[#B0E454] font-normal block">{item.number}</span>
+                                <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] leading-snug">{item.title}</h3>
+                                <p className="text-sm text-[#EAFFD0]/75 font-light leading-relaxed">{item.description}</p>
+                            </InView>
+                        ))}
+                    </div>
                 </div>
             </section>
 
             {/* Why Quality Landscape is Essential for Property Value Section */}
-            <section className="bg-[#224F10]/15 border-y border-[#EAFFD0]/15 text-[#EAFFD0] py-16 sm:py-24">
+            <section className="bg-[#0D0D0D] text-[#EAFFD0] py-16 sm:py-24">
                 <div className="max-w-7xl mx-auto px-6">
                     <InView className="max-w-3xl mb-12 sm:mb-14">
                         <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
@@ -209,7 +229,7 @@ export default function StudioIndex({
 
                     {/* Three Core Dimensions of Value */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                        <InView delay={0.08} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
+                        <InView delay={0.08} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
                             <div className="space-y-4">
                                 <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">01 &middot; Asset &amp; Identity</span>
                                 <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] leading-snug">Property Value &amp; Identity</h3>
@@ -219,7 +239,7 @@ export default function StudioIndex({
                             </div>
                         </InView>
 
-                        <InView delay={0.16} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
+                        <InView delay={0.16} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
                             <div className="space-y-4">
                                 <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">02 &middot; Microclimate &amp; Hydrology</span>
                                 <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] leading-snug">Environmental Performance</h3>
@@ -229,7 +249,7 @@ export default function StudioIndex({
                             </div>
                         </InView>
 
-                        <InView delay={0.24} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
+                        <InView delay={0.24} className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-between">
                             <div className="space-y-4">
                                 <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">03 &middot; Ecological Balance</span>
                                 <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-[#EAFFD0] leading-snug">Sustainable Landscape Approach</h3>
@@ -243,41 +263,43 @@ export default function StudioIndex({
             </section>
 
             {/* From Concept to Creation Section (5 Steps) */}
-            <section className="max-w-7xl mx-auto px-6 py-16 sm:py-24">
-                <InView className="max-w-3xl mb-12 sm:mb-14">
-                    <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                        Methodology &amp; Workflow
-                    </span>
-                    <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-[#EAFFD0] mt-2">
-                        From Concept to Creation
-                    </h2>
-                    <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed">
-                        Our disciplined, five-step collaborative methodology ensures complete clarity, artistic integrity, and rigorous execution from first consultation to final site handover.
-                    </p>
-                </InView>
+            <section className="bg-[#224F10]/15 border-y border-[#EAFFD0]/15 text-[#EAFFD0] py-16 sm:py-24">
+                <div className="max-w-7xl mx-auto px-6">
+                    <InView className="max-w-3xl mb-12 sm:mb-14">
+                        <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
+                            Methodology &amp; Workflow
+                        </span>
+                        <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-[#EAFFD0] mt-2">
+                            From Concept to Creation
+                        </h2>
+                        <p className="mt-4 text-base sm:text-lg text-[#EAFFD0]/75 font-light leading-relaxed">
+                            Our disciplined, five-step collaborative methodology ensures complete clarity, artistic integrity, and rigorous execution from first consultation to final site handover.
+                        </p>
+                    </InView>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-                    {activeConceptSteps.map((step, i) => (
-                        <InView
-                            key={i}
-                            delay={i * 0.08}
-                            className="rounded-3xl border border-[#EAFFD0]/15 bg-[#224F10]/15 p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-start group"
-                        >
-                            <div>
-                                <span className="font-serif text-3xl sm:text-4xl text-[#B0E454] block mb-3 group-hover:translate-x-1 transition-transform duration-300 ease-out">{step.number}</span>
-                                <h3 className="font-serif text-lg sm:text-xl text-[#EAFFD0] leading-snug min-h-[2.75em]">{step.title}</h3>
-                            </div>
-                            <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
-                                {step.description}
-                            </p>
-                        </InView>
-                    ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                        {activeConceptSteps.map((step, i) => (
+                            <InView
+                                key={i}
+                                delay={i * 0.08}
+                                className="rounded-3xl border border-[#EAFFD0]/15 bg-[#0D0D0D] p-7 sm:p-8 space-y-4 hover:border-[#B0E454]/40 transition-all duration-300 ease-out flex flex-col justify-start group"
+                            >
+                                <div>
+                                    <span className="font-serif text-3xl sm:text-4xl text-[#B0E454] block mb-3 group-hover:translate-x-1 transition-transform duration-300 ease-out">{step.number}</span>
+                                    <h3 className="font-serif text-lg sm:text-xl text-[#EAFFD0] leading-snug min-h-[2.75em]">{step.title}</h3>
+                                </div>
+                                <p className="text-xs sm:text-sm text-[#EAFFD0]/75 font-light leading-relaxed">
+                                    {step.description}
+                                </p>
+                            </InView>
+                        ))}
+                    </div>
                 </div>
             </section>
 
-            {/* Leadership Team (Preserved Props) */}
-            {team && team.length > 0 && (
-                <section className="bg-[#224F10]/15 border-t border-[#EAFFD0]/15 text-[#EAFFD0] py-16 sm:py-24">
+            {/* Leadership Team (Temporarily hidden; props preserved) */}
+            {false && team && team.length > 0 && (
+                <section className="bg-[#0D0D0D] text-[#EAFFD0] py-16 sm:py-24">
                     <div className="max-w-7xl mx-auto px-6">
                         <InView className="max-w-2xl mb-12 sm:mb-14">
                             <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
@@ -291,7 +313,7 @@ export default function StudioIndex({
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                             {team.map((member, i) => (
                                 <InView key={i} delay={i * 0.08} className="space-y-4">
-                                    <div className="aspect-[4/5] rounded-t-full rounded-b-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15">
+                                    <div className="aspect-[4/5] rounded-t-full rounded-b-2xl overflow-hidden bg-[#224F10]/15 border border-[#EAFFD0]/15">
                                         <img
                                             src={member.image}
                                             alt={member.name}
@@ -312,7 +334,7 @@ export default function StudioIndex({
             )}
 
             {/* Call to Action */}
-            <section className="border-t border-[#EAFFD0]/15 py-16 sm:py-24 bg-[#0D0D0D]">
+            <section className="bg-[#0D0D0D] py-16 sm:py-24">
                 <div className="max-w-4xl mx-auto px-6 text-center">
                     <InView className="space-y-6">
                         <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">

@@ -55,12 +55,18 @@ export default function Login() {
                         href="/"
                         className="inline-block group mb-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
                     >
-                        <span className="font-serif text-3xl sm:text-4xl tracking-tight text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out block">
-                            {id.brand.name}
-                        </span>
-                        <span className="text-[9px] uppercase tracking-[0.25em] text-[#B0E454] font-medium block mt-0.5">
-                            {id.brand.tagline}
-                        </span>
+                        <picture className="block">
+                            <source srcSet="/assets/logo/kode-logo-mark.webp" type="image/webp" />
+                            <img
+                                src="/assets/logo/kode-logo-mark.png"
+                                alt={id.brand.name}
+                                className="h-24 sm:h-28 w-auto object-contain mx-auto transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                width="320"
+                                height="435"
+                            />
+                        </picture>
+                        <span className="sr-only">{id.brand.name}</span>
+                        <span className="sr-only">{id.brand.tagline}</span>
                     </Link>
                     <div className="w-12 h-px bg-[#B0E454]/40 mx-auto my-3" />
                     <h1 className="font-serif text-xl sm:text-2xl text-[#EAFFD0] font-medium">

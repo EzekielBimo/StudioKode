@@ -118,7 +118,7 @@ export default function HomeIndex({
             <Head title="Architectural Sanctuaries & Botanical Landscape Design" />
 
             {/* 1. Hero Section */}
-            <section className="relative min-h-[85vh] flex items-center justify-center bg-[#0D0D0D] text-[#EAFFD0] px-6 overflow-hidden rounded-b-3xl">
+            <section className="relative min-h-[100svh] flex items-center justify-center bg-[#0D0D0D] text-[#EAFFD0] px-6 overflow-hidden rounded-b-3xl">
                 <div className="absolute inset-0 overflow-hidden rounded-b-3xl">
                     <img
                         src="/assets/backgrounds/hero-landscape.webp?v=sanctuary_v2"
@@ -135,7 +135,7 @@ export default function HomeIndex({
                     {/* Atmospheric gradient overlay calibrated for image vibrancy & high text legibility */}
                     <div className="absolute inset-0 bg-gradient-to-b from-[#0D0D0D]/70 via-[#224F10]/20 to-[#0D0D0D]/95 pointer-events-none" aria-hidden="true" />
                 </div>
-                <div className="relative max-w-4xl mx-auto text-center space-y-8 py-20">
+                <div className="relative max-w-4xl mx-auto text-center space-y-8 pt-24 pb-16 sm:pt-28 sm:pb-20">
                     <InView initial="visible">
                         <span className="inline-flex items-center gap-2 text-[#B0E454] text-xs uppercase tracking-widest-plus font-medium">
                             StudioKode Landscape Architecture
