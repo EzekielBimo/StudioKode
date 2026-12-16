@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\ProjectImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -58,6 +59,8 @@ class ProjectImageController extends Controller
             ]);
         }
 
+        Cache::forget('home.featured_projects');
+
         return back()->with('success', 'Foto galeri berhasil diunggah.');
     }
 
@@ -95,6 +98,8 @@ class ProjectImageController extends Controller
             }
         });
 
+        Cache::forget('home.featured_projects');
+
         return back()->with('success', 'Urutan foto galeri berhasil diperbarui.');
     }
 
@@ -115,6 +120,8 @@ class ProjectImageController extends Controller
             : null;
         $image->save();
 
+        Cache::forget('home.featured_projects');
+
         return back()->with('success', 'Takarir foto berhasil diperbarui.');
     }
 
@@ -128,6 +135,8 @@ class ProjectImageController extends Controller
         }
 
         $image->delete();
+
+        Cache::forget('home.featured_projects');
 
         return back()->with('success', 'Foto galeri berhasil dihapus.');
     }

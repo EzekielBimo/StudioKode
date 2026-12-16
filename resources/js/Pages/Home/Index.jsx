@@ -138,7 +138,7 @@ export default function HomeIndex({
                 <div className="relative max-w-4xl mx-auto text-center space-y-8 pt-24 pb-16 sm:pt-28 sm:pb-20">
                     <InView initial="visible">
                         <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
-                            StudioKode Landscape Architecture
+                            Kode Landscape Studio
                         </span>
                     </InView>
                     <InView delay={0.1} initial="visible">
@@ -154,7 +154,7 @@ export default function HomeIndex({
                     <InView delay={0.3} initial="visible">
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-2">
                             <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
-                                Book Consultation
+                                Consultation
                             </Button>
                             <Button href="/projects" variant="secondary" size="lg" className="w-full sm:w-auto">
                                 View Sanctuaries
@@ -272,7 +272,7 @@ export default function HomeIndex({
                         </p>
                         <div className="pt-8">
                             <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
-                                Book Consultation
+                                Consultation
                             </Button>
                         </div>
                     </InView>

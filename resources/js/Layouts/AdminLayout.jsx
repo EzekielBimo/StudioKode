@@ -10,6 +10,8 @@ import {
     CheckCircle2,
     AlertCircle,
     User,
+    PanelLeftClose,
+    PanelLeftOpen,
 } from 'lucide-react';
 import { id } from '../lib/id';
 
@@ -17,7 +19,33 @@ export default function AdminLayout({ title, children }) {
     const { props, url } = usePage();
     const { auth, flash } = props;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [sidebarHidden, setSidebarHidden] = useState(false);
     const [dismissFlash, setDismissFlash] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            if (window.localStorage.getItem('studiokode.admin.sidebarHidden') === '1') {
+                setSidebarHidden(true);
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }, []);
+
+    const toggleSidebar = () => {
+        setSidebarHidden((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                try {
+                    window.localStorage.setItem('studiokode.admin.sidebarHidden', next ? '1' : '0');
+                } catch {
+                    // Ignore storage access errors
+                }
+            }
+            return next;
+        });
+    };
 
     useEffect(() => {
         setDismissFlash(false);
@@ -208,10 +236,11 @@ export default function AdminLayout({ title, children }) {
             )}
 
             {/* Desktop Sidebar */}
+            {!sidebarHidden && (
             <aside className="hidden md:flex flex-col w-64 bg-[#0D0D0D] text-[#EAFFD0] border-r border-[#EAFFD0]/15 shrink-0 sticky top-0 h-screen justify-between p-6 z-30 rounded-r-3xl">
                 <div>
                     {/* Brand header */}
-                    <div className="mb-8 pb-5 border-b border-[#EAFFD0]/15">
+                    <div className="mb-8 pb-5 border-b border-[#EAFFD0]/15 flex items-start justify-between gap-2">
                         <Link
                             href="/admin"
                             className="block group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
@@ -231,6 +260,16 @@ export default function AdminLayout({ title, children }) {
                                 {id.brand.admin_panel}
                             </span>
                         </Link>
+                        <button
+                            type="button"
+                            onClick={toggleSidebar}
+                            title="Sembunyikan panel samping"
+                            aria-label="Sembunyikan panel samping"
+                            aria-expanded="true"
+                            className="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-full border border-[#EAFFD0]/15 text-[#EAFFD0]/70 hover:text-[#B0E454] hover:bg-[#224F10]/20 hover:border-[#B0E454]/40 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                        >
+                            <PanelLeftClose className="w-4 h-4" />
+                        </button>
                     </div>
 
                     {/* Navigation Links */}
@@ -296,9 +335,25 @@ export default function AdminLayout({ title, children }) {
                     </button>
                 </div>
             </aside>
+            )}
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-[#0D0D0D]">
+                {sidebarHidden && (
+                    <div className="hidden md:flex items-center max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                        <button
+                            type="button"
+                            onClick={toggleSidebar}
+                            title="Tampilkan panel samping"
+                            aria-label="Tampilkan panel samping"
+                            aria-expanded="false"
+                            className="inline-flex items-center space-x-2 px-4 py-2 min-h-[44px] rounded-full bg-[#224F10]/20 hover:bg-[#224F10] text-[#EAFFD0] border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 text-xs font-medium transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                        >
+                            <PanelLeftOpen className="w-4 h-4 text-[#B0E454]" />
+                            <span>Tampilkan Panel</span>
+                        </button>
+                    </div>
+                )}
                 {/* Global Flash Alerts */}
                 {!dismissFlash && flash?.success && (
                     <div

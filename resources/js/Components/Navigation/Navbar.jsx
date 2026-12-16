@@ -85,8 +85,8 @@ export default function Navbar() {
             <nav
                 aria-label="Main Navigation"
                 className={`pointer-events-auto w-full transition-all duration-300 ease-out backdrop-blur-xl sm:backdrop-blur-2xl ${scrolled
-                    ? 'max-w-4xl h-11 sm:h-12 px-4 sm:px-6 rounded-full bg-[#0D0D0D]/80 border border-[#EAFFD0]/15'
-                    : 'max-w-full h-14 sm:h-16 px-4 sm:px-6 lg:px-8 rounded-none bg-[#0D0D0D]/75 border-b border-[#EAFFD0]/15'
+                    ? 'max-w-5xl h-14 sm:h-16 px-5 sm:px-7 rounded-full bg-[#0D0D0D]/80 border border-[#EAFFD0]/15'
+                    : 'max-w-full h-16 sm:h-20 px-4 sm:px-6 lg:px-8 rounded-none bg-[#0D0D0D]/75 border-b border-[#EAFFD0]/15'
                     }`}
             >
                 <div className="w-full max-w-7xl mx-auto h-full flex items-center justify-between">
@@ -103,7 +103,7 @@ export default function Navbar() {
                                 <img
                                     src="/assets/logo/kode-logo.png"
                                     alt="StudioKode Logo"
-                                    className="h-6 sm:h-7 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105 flex-shrink-0"
+                                    className="h-7 sm:h-8 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105 flex-shrink-0"
                                     width="1024"
                                     height="409"
                                     loading="eager"
@@ -113,13 +113,13 @@ export default function Navbar() {
 
                         {/* Subtle Vertical Divider */}
                         <div
-                            className="hidden md:block h-3.5 w-px bg-[#EAFFD0]/20 ml-3.5 mr-2 lg:ml-4 lg:mr-3"
+                            className="hidden md:block h-4 w-px bg-[#EAFFD0]/20 ml-4 mr-2 lg:ml-5 lg:mr-3"
                             aria-hidden="true"
                         />
                     </div>
 
                     {/* Center Section: Navigation Links */}
-                    <div className="hidden md:flex items-center space-x-4 lg:space-x-6 text-xs sm:text-[13px] font-medium">
+                    <div className="hidden md:flex items-center space-x-6 lg:space-x-8 text-sm font-medium">
                         {navItems.map((item) => {
                             const active = isActive(item.href);
                             if (item.name === 'Projects') {
@@ -134,7 +134,7 @@ export default function Navbar() {
                                                 }`}
                                         >
                                             <span>{item.name}</span>
-                                            <ChevronDown className="w-3 h-3 text-[#EAFFD0]/65 group-hover:text-[#B0E454] group-focus-within:text-[#B0E454] transition-transform duration-300 ease-out group-hover:rotate-180 group-focus-within:rotate-180" />
+                                            <ChevronDown className="w-3.5 h-3.5 text-[#EAFFD0]/65 group-hover:text-[#B0E454] group-focus-within:text-[#B0E454] transition-transform duration-300 ease-out group-hover:rotate-180 group-focus-within:rotate-180" />
                                             {active && (
                                                 <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#B0E454] rounded-full" />
                                             )}
@@ -217,7 +217,7 @@ export default function Navbar() {
                         <div className="hidden md:flex items-center">
                             <Link
                                 href="/contact"
-                                className="px-4 sm:px-5 py-2 rounded-full bg-[#224F10] text-[#EAFFD0] text-xs font-semibold border border-[#B0E454]/40 hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
+                                className="px-5 sm:px-6 py-2.5 rounded-full bg-[#224F10] text-[#EAFFD0] text-xs sm:text-sm font-semibold border border-[#B0E454]/40 hover:bg-[#B0E454] hover:text-[#0D0D0D] hover:border-[#B0E454] transition-all duration-300 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                             >
                                 Consultation
                             </Link>
@@ -232,7 +232,7 @@ export default function Navbar() {
                             className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#EAFFD0] hover:text-[#B0E454] hover:bg-[#224F10]/20 border border-transparent hover:border-[#EAFFD0]/15 rounded-full transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
                             aria-label="Toggle navigation menu"
                         >
-                            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                         </button>
                     </div>
                 </div>

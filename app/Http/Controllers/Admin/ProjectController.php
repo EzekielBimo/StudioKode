@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -44,9 +45,10 @@ class ProjectController extends Controller
         if (is_string($rawSearch) && trim($rawSearch) !== '') {
             $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($rawSearch));
             $likePattern = "%{$escapedSearch}%";
-            $query->where(function ($q) use ($likePattern) {
-                $q->whereRaw("title LIKE ? ESCAPE '!'", [$likePattern])
-                  ->orWhereRaw("location LIKE ? ESCAPE '!'", [$likePattern]);
+            $likeOperator = DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $query->where(function ($q) use ($likePattern, $likeOperator) {
+                $q->whereRaw("title {$likeOperator} ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("location {$likeOperator} ? ESCAPE '!'", [$likePattern]);
             });
         }
 
@@ -139,13 +141,25 @@ class ProjectController extends Controller
             'published_at' => ['nullable', 'date'],
         ], [
             'title.required' => 'Judul proyek wajib diisi.',
+            'title.max' => 'Judul proyek maksimal 255 karakter.',
             'description.required' => 'Deskripsi proyek wajib diisi.',
+            'client.max' => 'Nama klien maksimal 255 karakter.',
             'location.required' => 'Lokasi proyek wajib diisi.',
+            'location.max' => 'Lokasi proyek maksimal 255 karakter.',
             'year.required' => 'Tahun proyek wajib diisi.',
+            'year.integer' => 'Tahun proyek harus berupa angka valid.',
+            'year.min' => 'Tahun proyek minimal 1900.',
+            'year.max' => 'Tahun proyek maksimal 2100.',
             'area_size.required' => 'Luas area proyek wajib diisi.',
+            'area_size.max' => 'Luas area proyek maksimal 50 karakter.',
+            'category.in' => 'Kategori proyek yang dipilih tidak valid.',
             'slug.unique' => 'Slug proyek sudah digunakan. Silakan gunakan slug lain.',
+            'cover_image.uploaded' => 'Gambar sampul gagal diunggah. Pastikan ukuran berkas maksimal 10 MB.',
             'cover_image.image' => 'File gambar sampul harus berupa berkas gambar yang valid.',
+            'cover_image.max' => 'Ukuran gambar sampul tidak boleh melebihi 10 MB.',
+            'masterplan_image.uploaded' => 'Gambar masterplan gagal diunggah. Pastikan ukuran berkas maksimal 10 MB.',
             'masterplan_image.image' => 'File gambar masterplan harus berupa berkas gambar yang valid.',
+            'masterplan_image.max' => 'Ukuran gambar masterplan tidak boleh melebihi 10 MB.',
             'published_at.date' => 'Format tanggal publikasi tidak valid.',
         ]);
 
@@ -235,13 +249,25 @@ class ProjectController extends Controller
             'published_at' => ['nullable', 'date'],
         ], [
             'title.required' => 'Judul proyek wajib diisi.',
+            'title.max' => 'Judul proyek maksimal 255 karakter.',
             'description.required' => 'Deskripsi proyek wajib diisi.',
+            'client.max' => 'Nama klien maksimal 255 karakter.',
             'location.required' => 'Lokasi proyek wajib diisi.',
+            'location.max' => 'Lokasi proyek maksimal 255 karakter.',
             'year.required' => 'Tahun proyek wajib diisi.',
+            'year.integer' => 'Tahun proyek harus berupa angka valid.',
+            'year.min' => 'Tahun proyek minimal 1900.',
+            'year.max' => 'Tahun proyek maksimal 2100.',
             'area_size.required' => 'Luas area proyek wajib diisi.',
+            'area_size.max' => 'Luas area proyek maksimal 50 karakter.',
+            'category.in' => 'Kategori proyek yang dipilih tidak valid.',
             'slug.unique' => 'Slug proyek sudah digunakan oleh proyek lain.',
+            'cover_image.uploaded' => 'Gambar sampul gagal diunggah. Pastikan ukuran berkas maksimal 10 MB.',
             'cover_image.image' => 'File gambar sampul harus berupa berkas gambar yang valid.',
+            'cover_image.max' => 'Ukuran gambar sampul tidak boleh melebihi 10 MB.',
+            'masterplan_image.uploaded' => 'Gambar masterplan gagal diunggah. Pastikan ukuran berkas maksimal 10 MB.',
             'masterplan_image.image' => 'File gambar masterplan harus berupa berkas gambar yang valid.',
+            'masterplan_image.max' => 'Ukuran gambar masterplan tidak boleh melebihi 10 MB.',
             'published_at.date' => 'Format tanggal publikasi tidak valid.',
         ]);
 

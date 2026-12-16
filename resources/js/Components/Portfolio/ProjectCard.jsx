@@ -7,10 +7,10 @@ export default function ProjectCard({ project, priority = false, delay = 0 }) {
     if (!project) return null;
 
     return (
-        <InView delay={delay} className="group">
+        <InView delay={delay} className="group h-full">
             <Link
                 href={`/projects/${project.slug}`}
-                className="block rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 transition-all duration-300 ease-out overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
+                className="flex flex-col h-full rounded-3xl bg-[#224F10]/15 border border-[#EAFFD0]/15 hover:border-[#B0E454]/40 p-3.5 sm:p-4 transition-all duration-300 ease-out overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0D]"
             >
                 <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#0D0D0D] border border-[#EAFFD0]/15 group-hover:border-[#B0E454]/40 transition-colors duration-300 ease-out">
                     <img
@@ -32,19 +32,20 @@ export default function ProjectCard({ project, priority = false, delay = 0 }) {
                     )}
                 </div>
 
-                <div className="px-2 pt-5 pb-2">
+                <div className="px-2 pt-5 pb-2 flex-1 flex flex-col">
                     <div className="flex items-center justify-between text-xs text-[#EAFFD0]/70 uppercase tracking-widest font-medium mb-2 gap-2">
                         <span className="truncate">{project.location}</span>
                         <span className="shrink-0">{project.area_size} &middot; {project.year}</span>
                     </div>
-                    <h3 className="font-serif text-2xl text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out break-words">
+                    <h3 className="font-serif text-2xl leading-[1.25] min-h-[2.5em] line-clamp-2 text-[#EAFFD0] group-hover:text-[#B0E454] transition-colors duration-300 ease-out break-words">
                         {project.title}
                     </h3>
-                    {project.excerpt && (
-                        <p className="mt-1.5 text-sm text-[#EAFFD0]/75 line-clamp-2 font-light leading-relaxed">
-                            {project.excerpt}
-                        </p>
-                    )}
+                    <p
+                        className="mt-2 text-sm leading-relaxed min-h-[3.25em] text-[#EAFFD0]/75 line-clamp-2 font-light"
+                        aria-hidden={!project.excerpt || undefined}
+                    >
+                        {project.excerpt || ''}
+                    </p>
                 </div>
             </Link>
         </InView>

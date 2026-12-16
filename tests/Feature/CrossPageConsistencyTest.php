@@ -141,7 +141,7 @@ class CrossPageConsistencyTest extends E2ETestCase
         $this->assertStringContainsString('grid-cols-1 lg:grid-cols-3', $studio);
 
         // R2 Hero CTA & removed Accolades
-        $this->assertStringContainsString('Book Consultation', $studio);
+        $this->assertStringContainsString('Consultation', $studio);
         $this->assertStringNotContainsString('Peer & Industry Accolades', $studio);
         $this->assertStringNotContainsString('Accolades', $studio);
     }
@@ -158,7 +158,7 @@ class CrossPageConsistencyTest extends E2ETestCase
             'photoRows.map',
             'Our Studio Philosophy',
             'Begin A Conversation',
-            'Book Consultation',
+            'Consultation',
         ];
 
         $lastPos = -1;
@@ -240,8 +240,8 @@ class CrossPageConsistencyTest extends E2ETestCase
         $this->assertStringNotContainsString('Kyoto', $mobileMenu);
         $this->assertStringContainsString('focus-visible:ring-offset-2', $mobileMenu);
 
-        // Footer displays official Bali studio address, contact channels, StudioKode watermark & public routes
-        $this->assertStringContainsString('StudioKode', $footer);
+        // Footer displays official Bali studio address, contact channels, KodeLandscape watermark & public routes
+        $this->assertStringContainsString('KodeLandscape', $footer);
         $this->assertStringContainsString('Bali 82121, Indonesia', $footer);
         $this->assertStringContainsString('kodelandscapestudio@gmail.com', $footer);
         $this->assertStringContainsString('082188336577', $footer);

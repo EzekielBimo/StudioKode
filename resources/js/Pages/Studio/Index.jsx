@@ -100,7 +100,7 @@ export default function StudioIndex({
                         </p>
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                             <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
-                                Book Consultation
+                                Consultation
                             </Button>
                             <Button href="/projects" variant="secondary" size="lg" className="w-full sm:w-auto">
                                 View Selected Works

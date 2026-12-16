@@ -20,7 +20,18 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $exception, \Illuminate\Http\Request $request) {
+            if ($request->header('X-Inertia')) {
+                if ($response->getStatusCode() === 419) {
+                    return back()->with('error', 'Sesi halaman telah berakhir. Silakan coba lagi.');
+                }
+                if ($response->getStatusCode() === 413) {
+                    return back()->with('error', 'Ukuran berkas melebihi batas server. Gunakan gambar maksimal 10 MB.');
+                }
+            }
+
+            return $response;
+        });
     })->booted(function () {
         if (config('database.connections.pgsql.port') == '3306') {
             config(['database.connections.pgsql.port' => '5432']);

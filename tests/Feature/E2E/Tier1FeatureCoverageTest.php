@@ -155,7 +155,7 @@ class Tier1FeatureCoverageTest extends E2ETestCase
     {
         $footer = file_get_contents(resource_path('js/Components/Navigation/Footer.jsx'));
 
-        $this->assertStringContainsString('StudioKode', $footer);
+        $this->assertStringContainsString('KodeLandscape', $footer);
         $this->assertStringContainsString('Bali 82121, Indonesia', $footer);
         $this->assertStringContainsString('kodelandscapestudio@gmail.com', $footer);
         $this->assertStringContainsString('082188336577', $footer);

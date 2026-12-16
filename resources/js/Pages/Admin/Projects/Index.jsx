@@ -12,6 +12,7 @@ import {
     Award,
     Layers,
     Filter,
+    ChevronDown,
 } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { id } from '../../../lib/id';
@@ -31,6 +32,7 @@ export default function Index({ projects, filters = {} }) {
     const [featured, setFeatured] = useState(filters?.featured ?? '');
     const [category, setCategory] = useState(normalizeAdminCategory(filters?.category ?? ''));
     const [deletingId, setDeletingId] = useState(null);
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         setSearch(filters?.search || '');
@@ -93,9 +95,13 @@ export default function Index({ projects, filters = {} }) {
             return;
         }
 
+        setDeleteError('');
         setDeletingId(project.id);
         router.delete(`/admin/projects/${project.id}`, {
             preserveScroll: true,
+            onError: () => {
+                setDeleteError('Gagal menghapus proyek. Silakan coba lagi.');
+            },
             onFinish: () => setDeletingId(null),
         });
     };
@@ -124,12 +130,25 @@ export default function Index({ projects, filters = {} }) {
             </div>
 
             {/* Filter Toolbar Card */}
-            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 rounded-3xl mb-6 p-5 sm:p-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            {deleteError && (
+                <div role="alert" className="mb-6 p-4 bg-[#0D0D0D] border border-[#B0E454] rounded-2xl text-xs text-[#EAFFD0] flex items-center justify-between gap-3">
+                    <span>{deleteError}</span>
+                    <button
+                        type="button"
+                        onClick={() => setDeleteError('')}
+                        aria-label="Tutup pesan gagal"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#EAFFD0]/70 hover:text-[#B0E454] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B0E454]"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+            <div className="bg-[#224F10]/15 border border-[#EAFFD0]/15 rounded-3xl mb-6 p-4 sm:p-5">
+                <div className="flex flex-col xl:flex-row xl:items-center gap-4">
                     {/* Search Form */}
                     <form
                         onSubmit={handleSearchSubmit}
-                        className="relative flex-1 max-w-lg"
+                        className="relative w-full xl:flex-1 xl:min-w-[260px]"
                     >
                         <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#B0E454] pointer-events-none" />
                         <input
@@ -138,7 +157,7 @@ export default function Index({ projects, filters = {} }) {
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder={id.projects.search_placeholder}
                             aria-label={id.projects.search_placeholder}
-                            className="w-full pl-10 pr-12 py-2.5 min-h-[44px] text-xs border border-[#EAFFD0]/15 rounded-2xl bg-[#224F10]/15 text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:bg-[#0D0D0D] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out"
+                            className="w-full pl-11 pr-12 py-2.5 min-h-[44px] text-xs border border-[#EAFFD0]/15 rounded-full bg-[#0D0D0D] text-[#EAFFD0] placeholder:text-[#EAFFD0]/65 focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out"
                         />
                         {search && (
                             <button
@@ -153,35 +172,53 @@ export default function Index({ projects, filters = {} }) {
                     </form>
 
                     {/* Category & Featured Filter Dropdowns */}
-                    <div className="flex flex-wrap items-center gap-3 self-end md:self-auto">
-                        <div className="flex items-center space-x-2 text-xs text-[#EAFFD0]/70">
-                            <Filter className="w-3.5 h-3.5 text-[#B0E454]" />
-                            <span>Kategori:</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:items-center gap-3 xl:gap-4 shrink-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                            <label
+                                htmlFor="admin-filter-category"
+                                className="inline-flex items-center space-x-1.5 text-xs text-[#EAFFD0]/70 shrink-0"
+                            >
+                                <Filter className="w-3.5 h-3.5 text-[#B0E454] shrink-0" />
+                                <span>Kategori</span>
+                            </label>
+                            <div className="relative flex-1 xl:flex-initial">
+                                <select
+                                    id="admin-filter-category"
+                                    value={category}
+                                    onChange={(e) => handleCategoryChange(e.target.value)}
+                                    aria-label={id.projects.table.category || 'Kategori'}
+                                    className="w-full xl:w-auto xl:min-w-[180px] appearance-none text-xs pl-4 pr-10 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-full bg-[#0D0D0D] text-[#EAFFD0] hover:border-[#B0E454]/40 focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
+                                >
+                                    <option value="">{id.projects.filter_all_categories || 'Semua Kategori'}</option>
+                                    <option value="Project Design">{id.projects.filter_category_design || 'Project Design'}</option>
+                                    <option value="Project Construction">{id.projects.filter_category_construction || 'Project Construction'}</option>
+                                </select>
+                                <ChevronDown className="w-4 h-4 text-[#B0E454] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                            </div>
                         </div>
-                        <select
-                            value={category}
-                            onChange={(e) => handleCategoryChange(e.target.value)}
-                            aria-label={id.projects.table.category || 'Kategori'}
-                            className="text-xs px-4 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-2xl bg-[#0D0D0D] text-[#EAFFD0] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
-                        >
-                            <option value="">{id.projects.filter_all_categories || 'Semua Kategori'}</option>
-                            <option value="Project Design">{id.projects.filter_category_design || 'Project Design'}</option>
-                            <option value="Project Construction">{id.projects.filter_category_construction || 'Project Construction'}</option>
-                        </select>
 
-                        <div className="flex items-center space-x-2 text-xs text-[#EAFFD0]/70 ml-2">
-                            <span>Unggulan:</span>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                            <label
+                                htmlFor="admin-filter-featured"
+                                className="inline-flex items-center text-xs text-[#EAFFD0]/70 shrink-0"
+                            >
+                                <span>Unggulan</span>
+                            </label>
+                            <div className="relative flex-1 xl:flex-initial">
+                                <select
+                                    id="admin-filter-featured"
+                                    value={featured}
+                                    onChange={(e) => handleFeaturedChange(e.target.value)}
+                                    aria-label={id.projects.table.featured}
+                                    className="w-full xl:w-auto xl:min-w-[195px] appearance-none text-xs pl-4 pr-10 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-full bg-[#0D0D0D] text-[#EAFFD0] hover:border-[#B0E454]/40 focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
+                                >
+                                    <option value="">{id.projects.filter_all_featured}</option>
+                                    <option value="1">{id.projects.filter_featured}</option>
+                                    <option value="0">{id.projects.filter_standard}</option>
+                                </select>
+                                <ChevronDown className="w-4 h-4 text-[#B0E454] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                            </div>
                         </div>
-                        <select
-                            value={featured}
-                            onChange={(e) => handleFeaturedChange(e.target.value)}
-                            aria-label={id.projects.table.featured}
-                            className="text-xs px-4 py-2.5 min-h-[44px] border border-[#EAFFD0]/15 rounded-2xl bg-[#0D0D0D] text-[#EAFFD0] focus:outline-none focus:border-[#B0E454] focus-visible:ring-2 focus-visible:ring-[#B0E454] transition-all duration-300 ease-out cursor-pointer"
-                        >
-                            <option value="">{id.projects.filter_all_featured}</option>
-                            <option value="1">{id.projects.filter_featured}</option>
-                            <option value="0">{id.projects.filter_standard}</option>
-                        </select>
                     </div>
                 </div>
             </div>

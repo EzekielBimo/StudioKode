@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -19,8 +19,10 @@ export default function Create() {
     const [autoSlug, setAutoSlug] = useState(true);
     const [coverPreview, setCoverPreview] = useState(null);
     const [masterplanPreview, setMasterplanPreview] = useState(null);
+    const [fileErrors, setFileErrors] = useState({ cover_image: '', masterplan_image: '' });
+    const errorSummaryRef = useRef(null);
 
-    const { data, setData, post, processing, errors, transform } = useForm({
+    const { data, setData, post, processing, errors, transform, clearErrors } = useForm({
         title: '',
         slug: '',
         excerpt: '',
@@ -62,33 +64,64 @@ export default function Create() {
         setData('slug', e.target.value);
     };
 
-    const handleCoverChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setData('cover_image', file);
-            if (coverPreview) URL.revokeObjectURL(coverPreview);
-            setCoverPreview(URL.createObjectURL(file));
+    const validateImageFile = (file) => {
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (file.type && !allowedTypes.includes(file.type)) {
+            return 'Format gambar harus berupa JPG, JPEG, PNG, atau WEBP.';
         }
+        if (file.size > 10 * 1024 * 1024) {
+            return 'Ukuran gambar maksimal 10 MB.';
+        }
+        return '';
+    };
+
+    const handleCoverChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const errMsg = validateImageFile(file);
+        if (errMsg) {
+            setFileErrors((prev) => ({ ...prev, cover_image: errMsg }));
+            e.target.value = '';
+            return;
+        }
+
+        setFileErrors((prev) => ({ ...prev, cover_image: '' }));
+        clearErrors('cover_image');
+        setData('cover_image', file);
+        if (coverPreview) URL.revokeObjectURL(coverPreview);
+        setCoverPreview(URL.createObjectURL(file));
     };
 
     const handleRemoveCover = () => {
         if (coverPreview) URL.revokeObjectURL(coverPreview);
         setCoverPreview(null);
+        setFileErrors((prev) => ({ ...prev, cover_image: '' }));
         setData('cover_image', null);
     };
 
     const handleMasterplanChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setData('masterplan_image', file);
-            if (masterplanPreview) URL.revokeObjectURL(masterplanPreview);
-            setMasterplanPreview(URL.createObjectURL(file));
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const errMsg = validateImageFile(file);
+        if (errMsg) {
+            setFileErrors((prev) => ({ ...prev, masterplan_image: errMsg }));
+            e.target.value = '';
+            return;
         }
+
+        setFileErrors((prev) => ({ ...prev, masterplan_image: '' }));
+        clearErrors('masterplan_image');
+        setData('masterplan_image', file);
+        if (masterplanPreview) URL.revokeObjectURL(masterplanPreview);
+        setMasterplanPreview(URL.createObjectURL(file));
     };
 
     const handleRemoveMasterplan = () => {
         if (masterplanPreview) URL.revokeObjectURL(masterplanPreview);
         setMasterplanPreview(null);
+        setFileErrors((prev) => ({ ...prev, masterplan_image: '' }));
         setData('masterplan_image', null);
     };
 
@@ -102,14 +135,30 @@ export default function Create() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        transform((formData) => ({
-            ...formData,
-            published_at: localDatetimeInputToUtcIso(formData.published_at),
-        }));
+        transform((formData) => {
+            const payload = {
+                ...formData,
+                published_at: localDatetimeInputToUtcIso(formData.published_at),
+            };
+            if (!payload.cover_image) {
+                delete payload.cover_image;
+            }
+            if (!payload.masterplan_image) {
+                delete payload.masterplan_image;
+            }
+            return payload;
+        });
         post('/admin/projects', {
             forceFormData: true,
+            onError: () => {
+                if (typeof errorSummaryRef.current?.scrollIntoView === 'function') {
+                    errorSummaryRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            },
         });
     };
+
+    const errorEntries = Object.entries(errors).filter(([, msg]) => Boolean(msg));
 
     return (
         <AdminLayout title={id.projects.create_title}>
@@ -134,6 +183,28 @@ export default function Create() {
             </div>
 
             <form onSubmit={handleSubmit}>
+                {errorEntries.length > 0 && (
+                    <div
+                        ref={errorSummaryRef}
+                        id="form-error-summary"
+                        role="alert"
+                        className="mb-6 p-5 bg-[#0D0D0D] border border-[#B0E454] rounded-3xl text-[#EAFFD0]"
+                    >
+                        <div className="flex items-start space-x-3">
+                            <AlertCircle className="w-5 h-5 text-[#B0E454] shrink-0 mt-0.5" />
+                            <div className="space-y-1.5">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-[#B0E454]">
+                                    Gagal menyimpan proyek. Periksa data berikut:
+                                </p>
+                                <ul className="list-disc list-inside text-xs text-[#EAFFD0] space-y-1">
+                                    {errorEntries.map(([field, message]) => (
+                                        <li key={field}>{message}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left/Main Column: Project Details (2 Cols) */}
                     <div className="lg:col-span-2 space-y-6">
@@ -494,8 +565,10 @@ export default function Create() {
                                     />
                                 </label>
                             )}
-                            {errors.cover_image && (
-                                <p role="alert" className="text-xs text-[#B0E454] font-medium">{errors.cover_image}</p>
+                            {(fileErrors.cover_image || errors.cover_image) && (
+                                <p role="alert" className="text-xs text-[#B0E454] font-medium">
+                                    {fileErrors.cover_image || errors.cover_image}
+                                </p>
                             )}
                         </div>
 
@@ -540,13 +613,20 @@ export default function Create() {
                                     />
                                 </label>
                             )}
-                            {errors.masterplan_image && (
-                                <p role="alert" className="text-xs text-[#B0E454] font-medium">{errors.masterplan_image}</p>
+                            {(fileErrors.masterplan_image || errors.masterplan_image) && (
+                                <p role="alert" className="text-xs text-[#B0E454] font-medium">
+                                    {fileErrors.masterplan_image || errors.masterplan_image}
+                                </p>
                             )}
                         </div>
 
                         {/* Submit Button Bar */}
                         <div className="space-y-2.5 pt-2">
+                            {errorEntries.length > 0 && (
+                                <p role="alert" className="text-xs text-[#B0E454] bg-[#0D0D0D] border border-[#B0E454]/60 rounded-2xl px-4 py-2.5">
+                                    Terdapat {errorEntries.length} kolom yang perlu diperbaiki sebelum disimpan.
+                                </p>
+                            )}
                             <button
                                 type="submit"
                                 disabled={processing}

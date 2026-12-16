@@ -28,12 +28,13 @@ class ProjectController extends Controller
         if (is_string($rawSearch) && trim($rawSearch) !== '') {
             $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($rawSearch));
             $likePattern = "%{$escapedSearch}%";
-            $query->where(function ($q) use ($likePattern) {
-                $q->whereRaw("title LIKE ? ESCAPE '!'", [$likePattern])
-                  ->orWhereRaw("location LIKE ? ESCAPE '!'", [$likePattern])
-                  ->orWhereRaw("excerpt LIKE ? ESCAPE '!'", [$likePattern])
-                  ->orWhereRaw("description LIKE ? ESCAPE '!'", [$likePattern])
-                  ->orWhereRaw("client LIKE ? ESCAPE '!'", [$likePattern]);
+            $likeOperator = \Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $query->where(function ($q) use ($likePattern, $likeOperator) {
+                $q->whereRaw("title {$likeOperator} ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("location {$likeOperator} ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("excerpt {$likeOperator} ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("description {$likeOperator} ? ESCAPE '!'", [$likePattern])
+                  ->orWhereRaw("client {$likeOperator} ? ESCAPE '!'", [$likePattern]);
             });
         }
 
