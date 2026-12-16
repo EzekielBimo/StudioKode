@@ -137,7 +137,7 @@ export default function HomeIndex({
                 </div>
                 <div className="relative max-w-4xl mx-auto text-center space-y-8 pt-24 pb-16 sm:pt-28 sm:pb-20">
                     <InView initial="visible">
-                        <span className="inline-flex items-center gap-2 text-[#B0E454] text-xs uppercase tracking-widest-plus font-medium">
+                        <span className="block text-xs uppercase tracking-widest text-[#B0E454] font-semibold">
                             StudioKode Landscape Architecture
                         </span>
                     </InView>
@@ -147,17 +147,17 @@ export default function HomeIndex({
                         </h1>
                     </InView>
                     <InView delay={0.2} initial="visible">
-                        <p className="text-base sm:text-lg text-[#EAFFD0]/75 font-light max-w-2xl mx-auto leading-relaxed">
+                        <p className="text-base sm:text-lg text-[#EAFFD0]/75 font-light max-w-3xl mx-auto leading-relaxed">
                             Crafting living topographies, dry-stone masonry, and biodiverse botanical tapestries for generational private estates.
                         </p>
                     </InView>
                     <InView delay={0.3} initial="visible">
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-4">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-2">
+                            <Button href="/contact" variant="primary" size="lg" className="w-full sm:w-auto">
+                                Book Consultation
+                            </Button>
                             <Button href="/projects" variant="secondary" size="lg" className="w-full sm:w-auto">
                                 View Sanctuaries
-                            </Button>
-                            <Button href="/contact" variant="outline-light" size="lg" className="w-full sm:w-auto">
-                                Book Consultation
                             </Button>
                         </div>
                     </InView>
