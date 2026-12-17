@@ -45,7 +45,10 @@ function PortfolioPhotoRow({ photos, rowIndex }) {
                         key={tileKey}
                         src={resolveImageUrl(photo.image_path)}
                         alt={isDuplicate ? '' : (photo.project_title || photo.caption || 'StudioKode portfolio photograph')}
-                        loading="eager"
+                        width="320"
+                        height="240"
+                        loading="lazy"
+                        fetchPriority="low"
                         decoding="async"
                         onError={handleImageError}
                         className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
@@ -115,7 +118,14 @@ export default function HomeIndex({
 
     return (
         <PublicLayout>
-            <Head title="Architectural Sanctuaries & Botanical Landscape Design" />
+            <Head title="Architectural Sanctuaries & Botanical Landscape Design">
+                <link
+                    rel="preload"
+                    as="image"
+                    href="/assets/backgrounds/hero-landscape.webp?v=sanctuary_v2"
+                    fetchPriority="high"
+                />
+            </Head>
 
             {/* 1. Hero Section */}
             <section className="relative min-h-[100svh] flex items-center justify-center bg-[#0D0D0D] text-[#EAFFD0] px-6 overflow-hidden rounded-b-3xl">

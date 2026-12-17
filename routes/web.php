@@ -72,11 +72,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::match(['put', 'patch'], '/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });
 
-// Remote Database Migration & Setup Utility for Vercel Serverless
+// Remote Database Migration & Setup Utility (Hardened)
 Route::get('/artisan/migrate', function (\Illuminate\Http\Request $request) {
-    $expectedKey = config('app.key') ?: env('APP_KEY');
-    if (!$expectedKey || $request->query('key') !== $expectedKey) {
+    $expectedKey = (string) (config('app.key') ?: env('APP_KEY', ''));
+    $providedKey = (string) $request->query('key', '');
+    if ($expectedKey === '' || !hash_equals($expectedKey, $providedKey)) {
         abort(403, 'Unauthorized. Please provide valid ?key=APP_KEY parameter.');
+    }
+
+    if ($request->boolean('fresh', false) && app()->environment('production')) {
+        abort(403, 'Destructive fresh migration is disabled in production.');
     }
 
     try {
@@ -202,10 +207,13 @@ Route::get('/artisan/migrate', function (\Illuminate\Http\Request $request) {
             'tables' => array_column($tables, 'table_name'),
         ]);
     } catch (\Throwable $e) {
-        return response()->json([
+        $payload = [
             'status' => 'error',
-            'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-        ], 500);
+            'message' => config('app.debug') ? $e->getMessage() : 'Migration failed.',
+        ];
+        if (config('app.debug')) {
+            $payload['trace'] = $e->getTraceAsString();
+        }
+        return response()->json($payload, 500);
     }
-});
+})->middleware('throttle:10,1');

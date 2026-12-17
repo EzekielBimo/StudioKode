@@ -67,7 +67,14 @@ export default function StudioIndex({
 
     return (
         <PublicLayout>
-            <Head title="Studio Profile | Kode Landscape Studio | Tropical Design & Build" />
+            <Head title="Studio Profile | Kode Landscape Studio | Tropical Design & Build">
+                <link
+                    rel="preload"
+                    as="image"
+                    href="/assets/backgrounds/studio-hero.jpg"
+                    fetchPriority="high"
+                />
+            </Head>
 
             {/* Header / Hero */}
             <section className="relative min-h-[100svh] flex items-center bg-[#0D0D0D] text-[#EAFFD0] overflow-hidden rounded-b-3xl">

@@ -170,6 +170,7 @@ export default function ProjectsIndex({
                                 <ProjectCard
                                     key={project.id}
                                     project={project}
+                                    priority={idx < 3}
                                     delay={idx * 0.08}
                                 />
                             ))}
