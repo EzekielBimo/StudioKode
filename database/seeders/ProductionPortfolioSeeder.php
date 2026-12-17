@@ -27,38 +27,43 @@ class ProductionPortfolioSeeder extends Seeder
             return;
         }
 
-        $sync = function () use ($projects) {
-            ProjectImage::query()->delete();
-            Project::query()->delete();
+        $targetSlugs = array_values(array_filter(array_map(
+            fn (array $item) => $item['slug'] ?? null,
+            $projects
+        )));
 
-            foreach ($projects as $projectData) {
-                $galleryImages = $projectData['images'] ?? [];
-                unset($projectData['images']);
-
-                if (!empty($projectData['published_at'])) {
-                    $projectData['published_at'] = Carbon::parse($projectData['published_at'])
-                        ->setTimezone(config('app.timezone'));
-                } else {
-                    $projectData['published_at'] = null;
-                }
-
-                $project = Project::create($projectData);
-
-                foreach ($galleryImages as $index => $imageData) {
-                    ProjectImage::create([
-                        'project_id' => $project->id,
-                        'image_path' => $imageData['image_path'],
-                        'caption' => $imageData['caption'] ?? null,
-                        'sort_order' => (int) ($imageData['sort_order'] ?? ($index + 1)),
-                    ]);
-                }
+        // Remove outdated placeholder projects not in the production portfolio
+        if (count($targetSlugs) > 0) {
+            $staleIds = Project::whereNotIn('slug', $targetSlugs)->pluck('id');
+            if ($staleIds->isNotEmpty()) {
+                ProjectImage::whereIn('project_id', $staleIds)->delete();
+                Project::whereIn('id', $staleIds)->delete();
             }
-        };
+        }
 
-        if (DB::transactionLevel() === 0) {
-            DB::transaction($sync);
-        } else {
-            $sync();
+        foreach ($projects as $projectData) {
+            $galleryImages = $projectData['images'] ?? [];
+            unset($projectData['images']);
+
+            if (!empty($projectData['published_at'])) {
+                $projectData['published_at'] = Carbon::parse($projectData['published_at'])
+                    ->setTimezone(config('app.timezone'));
+            } else {
+                $projectData['published_at'] = null;
+            }
+
+            $slug = $projectData['slug'];
+            $project = Project::updateOrCreate(['slug' => $slug], $projectData);
+
+            ProjectImage::where('project_id', $project->id)->delete();
+            foreach ($galleryImages as $index => $imageData) {
+                ProjectImage::create([
+                    'project_id' => $project->id,
+                    'image_path' => $imageData['image_path'],
+                    'caption' => $imageData['caption'] ?? null,
+                    'sort_order' => (int) ($imageData['sort_order'] ?? ($index + 1)),
+                ]);
+            }
         }
 
         try {
