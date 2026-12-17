@@ -27,11 +27,7 @@ class ProductionPortfolioSeeder extends Seeder
             return;
         }
 
-        DB::transaction(function () use ($projects) {
-            if (DB::getDriverName() === 'pgsql') {
-                DB::statement('SELECT pg_advisory_xact_lock(873421901)');
-            }
-
+        $sync = function () use ($projects) {
             ProjectImage::query()->delete();
             Project::query()->delete();
 
@@ -57,7 +53,13 @@ class ProductionPortfolioSeeder extends Seeder
                     ]);
                 }
             }
-        });
+        };
+
+        if (DB::transactionLevel() === 0) {
+            DB::transaction($sync);
+        } else {
+            $sync();
+        }
 
         try {
             Cache::forget('home.featured_projects');
