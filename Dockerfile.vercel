@@ -61,4 +61,4 @@ RUN php artisan view:clear || true
 ENV PORT=80
 EXPOSE 80
 
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+CMD ["sh", "-c", "php artisan migrate --force || true; exec frankenphp run --config /etc/caddy/Caddyfile"]
