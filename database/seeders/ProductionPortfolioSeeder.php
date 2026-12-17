@@ -41,6 +41,10 @@ class ProductionPortfolioSeeder extends Seeder
             }
         }
 
+        $now = now();
+        $projectIds = [];
+        $allImageRows = [];
+
         foreach ($projects as $projectData) {
             $galleryImages = $projectData['images'] ?? [];
             unset($projectData['images']);
@@ -54,34 +58,25 @@ class ProductionPortfolioSeeder extends Seeder
 
             $slug = $projectData['slug'];
             $project = Project::updateOrCreate(['slug' => $slug], $projectData);
+            $projectIds[] = $project->id;
 
-            $keptIds = [];
             foreach ($galleryImages as $index => $imageData) {
-                $sortOrder = (int) ($imageData['sort_order'] ?? ($index + 1));
-                $attrs = [
+                $allImageRows[] = [
                     'project_id' => $project->id,
                     'image_path' => $imageData['image_path'],
                     'caption' => $imageData['caption'] ?? null,
-                    'sort_order' => $sortOrder,
+                    'sort_order' => (int) ($imageData['sort_order'] ?? ($index + 1)),
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
-
-                $existing = ProjectImage::where('project_id', $project->id)
-                    ->where('sort_order', $sortOrder)
-                    ->orderBy('id')
-                    ->first();
-
-                if ($existing) {
-                    $existing->update($attrs);
-                    $keptIds[] = $existing->id;
-                } else {
-                    $created = ProjectImage::create($attrs);
-                    $keptIds[] = $created->id;
-                }
             }
+        }
 
-            ProjectImage::where('project_id', $project->id)
-                ->when(count($keptIds) > 0, fn ($q) => $q->whereNotIn('id', $keptIds))
-                ->delete();
+        if (count($projectIds) > 0) {
+            ProjectImage::whereIn('project_id', $projectIds)->delete();
+        }
+        if (count($allImageRows) > 0) {
+            ProjectImage::insert($allImageRows);
         }
 
         try {
